@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Calories & macros</title>
+<link rel="stylesheet" href="../../shared/kit.css">
+<style>
+  @font-face { font-family: Plex; font-weight: 500; src: url(../../fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2) format('woff2'); }
+  @font-face { font-family: Plex; font-weight: 700; src: url(../../fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: Plex; font-weight: 500; src: url(../../fonts/ibm-plex-sans-arabic-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-024F, U+2000-22FF; }
+  @font-face { font-family: Plex; font-weight: 700; src: url(../../fonts/ibm-plex-sans-arabic-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-024F, U+2000-22FF; }
+  :root { --gold: #f5c542; --gold2: #d39b1c; --ink: #0a0a0b; --card: #151518; --line: rgba(255,255,255,.1); }
+  #stage { font-family: Plex, sans-serif; font-weight: 700; background: #0a0a0b; }
+  #grid { opacity: .2; }
+  .goldtxt { background: linear-gradient(180deg, #ffe9a6 0%, #f5c542 45%, #c58a12 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lat { direction: ltr; unicode-bidi: isolate; }
+  #glow { left: -200px; top: -300px; width: 1480px; height: 1400px; background: radial-gradient(closest-side, rgba(245,197,66,.16), transparent 70%); }
+  #sweep { left: -600px; top: 0; width: 500px; height: 1920px; background: linear-gradient(90deg, transparent, rgba(255,233,166,.06), transparent); transform: skewX(-18deg); }
+  .dust { width: 6px; height: 6px; border-radius: 50%; background: #f5c542; box-shadow: 0 0 12px #f5c542; }
+  #caption { font-family: Plex, sans-serif; font-weight: 700; font-size: 100px; top: 1230px; }
+  #caption span { text-shadow: 0 6px 0 rgba(0,0,0,.65), 0 0 30px rgba(0,0,0,.85); }
+  #capbg { left: 0; top: 1150px; width: 1080px; height: 520px; background: linear-gradient(180deg, transparent, rgba(0,0,0,.65) 35%, rgba(0,0,0,.65) 70%, transparent); }
+
+  .scene { left: 0; top: 0; width: 1080px; height: 1160px; transform-origin: 540px 600px; }
+  .card { background: var(--card); border: 2px solid var(--line); border-radius: 48px; box-shadow: 0 30px 60px rgba(0,0,0,.5); }
+  .glass { background: rgba(255,255,255,.04); border: 2px solid rgba(255,255,255,.12); border-radius: 40px; backdrop-filter: blur(8px); }
+  .chip { height: 92px; padding: 0 40px 6px; border-radius: 46px; font-size: 50px; line-height: 86px; white-space: nowrap; display: inline-block; }
+  .chip.g { background: linear-gradient(180deg, #ffe08a, #e3a92f); color: var(--ink); box-shadow: 0 10px 30px rgba(245,197,66,.3); }
+  .chip.w { background: #fff; color: var(--ink); }
+  .chip.o { border: 4px solid var(--gold); color: var(--gold); line-height: 78px; }
+  .chip.d { background: #222227; color: #fff; }
+  .ico { display: flex; align-items: center; justify-content: center; }
+  .ico img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 22px 22px rgba(0,0,0,.55)); }
+  .disc { border-radius: 50%; background: radial-gradient(circle at 50% 40%, rgba(245,197,66,.35), rgba(245,197,66,.05) 60%, transparent 70%); }
+  .h-num { font-size: 300px; line-height: 1; direction: ltr; -webkit-text-stroke: 4px rgba(245,197,66,.55); color: transparent; }
+  .title { font-size: 84px; line-height: 1.2; text-align: center; white-space: nowrap; }
+  .kbig { font-size: 220px; line-height: 1; direction: ltr; text-align: center; letter-spacing: -4px; white-space: nowrap; }
+  .unit { font-size: 64px; color: rgba(255,255,255,.75); }
+
+  /* equation row */
+  .eq { display: flex; align-items: center; justify-content: center; gap: 26px; direction: ltr; height: 170px; padding: 0 36px; white-space: nowrap; }
+  .eq span { display: inline-block; font-size: 96px; line-height: 1; }
+  .eq .op { color: rgba(255,255,255,.55); font-size: 84px; }
+  .eq .res { color: var(--gold); font-size: 118px; }
+  .eq .u { font-size: 50px; color: rgba(255,255,255,.65); margin-left: -12px; padding-top: 30px; }
+  .eq.small span { font-size: 78px; } .eq.small .res { font-size: 92px; } .eq.small .op { font-size: 70px; } .eq.small .u { font-size: 42px; padding-top: 24px; }
+
+  /* number line (cut) */
+  .nl { left: 90px; top: 720px; width: 900px; height: 200px; }
+  .nl .axis { position: absolute; left: 0; right: 0; top: 70px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.18); }
+  .nl .tk { position: absolute; top: 56px; width: 4px; height: 36px; background: rgba(255,255,255,.35); border-radius: 2px; }
+  .nl .lb { position: absolute; top: 108px; font-size: 40px; color: rgba(255,255,255,.55); transform: translateX(-50%); direction: ltr; }
+  .nl .seg { position: absolute; top: 58px; height: 32px; border-radius: 16px; background: linear-gradient(90deg, #ffe08a, #e3a92f); box-shadow: 0 0 30px rgba(245,197,66,.5); }
+  .nl .mk { position: absolute; top: 20px; width: 20px; height: 108px; border-radius: 10px; background: #fff; transform: translateX(-50%); box-shadow: 0 0 20px rgba(255,255,255,.5); }
+
+  /* stack (bulk) */
+  .stk { width: 300px; border-radius: 30px; display: flex; align-items: center; justify-content: center; font-size: 64px; direction: ltr; }
+
+  /* budget bar */
+  .bud { left: 90px; top: 150px; width: 900px; height: 120px; }
+  .bud .bar { position: absolute; left: 0; right: 0; top: 54px; height: 60px; border-radius: 30px; background: rgba(255,255,255,.08); overflow: hidden; direction: ltr; }
+  .bud .bar i { position: absolute; top: 0; bottom: 0; }
+  .bud .cap { position: absolute; right: 0; top: -6px; font-size: 44px; color: rgba(255,255,255,.7); }
+  .bud .cap b { color: #fff; }
+  .bud .lg { position: absolute; left: 0; top: -6px; display: flex; gap: 26px; font-size: 34px; direction: rtl; color: rgba(255,255,255,.7); }
+  .bud .lg i { display: inline-block; width: 26px; height: 26px; border-radius: 8px; margin-left: 10px; vertical-align: -3px; }
+  .cP { background: #f5c542; } .cF { background: #fff; } .cC { background: repeating-linear-gradient(45deg, #b07c12 0 14px, #8a5f0c 14px 28px); }
+
+  .tile { width: 300px; height: 380px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .tile .im { width: 150px; height: 150px; }
+  .tile b { font-size: 150px; line-height: 1; direction: ltr; }
+  .tile small { font-size: 40px; color: rgba(255,255,255,.65); direction: ltr; }
+  .tile .nm { font-size: 46px; }
+  .mcard { width: 300px; height: 430px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 30px; gap: 6px; }
+  .mcard .im { width: 140px; height: 140px; }
+  .mcard .nm { font-size: 44px; color: rgba(255,255,255,.75); }
+  .mcard b { font-size: 120px; line-height: 1.05; direction: ltr; }
+  .mcard small { font-size: 40px; color: rgba(255,255,255,.6); direction: ltr; }
+  .step { display: flex; align-items: center; gap: 22px; }
+  .step .n { width: 96px; height: 96px; border-radius: 50%; background: var(--gold); color: var(--ink); font-size: 56px; display: flex; align-items: center; justify-content: center; padding-bottom: 6px; direction: ltr; }
+  .step .t { font-size: 64px; }
+  .arrow { width: 8px; background: linear-gradient(180deg, rgba(245,197,66,0), #f5c542); border-radius: 4px; transform-origin: 50% 0; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="mbIn" x="-20%" y="0" width="140%" height="100%"><feGaussianBlur id="mbInG" stdDeviation="0 0"/></filter>
+  <filter id="mbOut" x="-20%" y="0" width="140%" height="100%"><feGaussianBlur id="mbOutG" stdDeviation="0 0"/></filter>
+</svg>
+<div id="stage">
+  <div id="grid"></div>
+  <div id="glow" class="abs"></div>
+  <div id="sweep" class="abs"></div>
+  <div id="dusts"></div>
+  <div id="scenes"></div>
+  <div id="capbg" class="abs"></div>
+  <div id="caption" class="abs"></div>
+</div>
+
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/ui.js"></script>
+<script src="timeline.js"></script>
+<script>
+const { cues: C, DURATION } = TL;
+const { prog, lerp, easeOut, easeInOut, back, popScale, sticker, rnd, clamp } = KIT;
+const { el } = UI;
+const updateCaptions = KIT.captions(document.getElementById('caption'), TL, { hi: '#f5c542' });
+const ICON = (n) => `<img src="../../food3d/${n}.png">`;
+const A = (parent, cls, html = '', style = {}) => el(parent, 'abs ' + cls, html, style);
+// centred absolute box
+const B = (parent, cls, html, cx, cy, w, h, style = {}) => A(parent, cls, html, { left: cx - w / 2 + 'px', top: cy - h / 2 + 'px', width: w + 'px', height: h + 'px', ...style });
+const row = (parent, top, html, cls = '') => { const r = A(parent, 'row ' + cls, '', { left: '0', width: '1080px', top: top + 'px', display: 'flex', justifyContent: 'center' }); r.innerHTML = html; return r.firstElementChild; };
+const pop = (d, t, at, rot = 0, out = 1e9) => sticker(d, popScale(t, at, out), rot);
+const rise = (d, t, at, dist = 60, dur = 0.45) => { const p = easeOut(prog(t, at, dur)); d.style.opacity = p; d.style.transform = `translateY(${((1 - p) * dist).toFixed(1)}px)`; };
+const count = (d, t, at, to, dur = 0.5, dec = 0, suffix = '') => { d.textContent = (lerp(0, to, easeOut(prog(t, at, dur)))).toFixed(dec) + suffix; };
+// impact: punch scale + RGB split for ~0.2s
+const glitch = (d, t, at) => {
+  const p = prog(t, at, 0.22);
+  const on = t >= at && p < 1;
+  const o = on ? (1 - p) * 10 : 0, j = on ? Math.sin(t * 160) * (1 - p) * 8 : 0;
+  d.style.textShadow = on ? `${o}px 0 rgba(255,60,60,.7), ${-o}px 0 rgba(60,200,255,.7)` : '';
+  return j;
+};
+
+// equation row: tokens appear at e[0..4]; result counts up
+function equation(parent, top, parts, e, cls = '') {
+  const [a, op, b, res, unit] = parts;
+  const r = A(parent, 'eq glass ' + cls, `<span class="a">${a}</span><span class="op">${op}</span><span class="b">${b}</span><span class="op eqs">=</span><span class="res">${res}</span>${unit ? `<span class="u">${unit}</span>` : ''}`,
+    { left: '60px', width: '960px', top: top + 'px' });
+  const sp = [...r.children];
+  const resEl = r.querySelector('.res');
+  const resVal = parseFloat(String(res));
+  return (t) => {
+    rise(r, t, e[0] - 0.15, 40, 0.35);
+    sp.forEach((s, i) => {
+      const at = e[Math.min(i, 4)];
+      s.style.opacity = t >= at ? 1 : 0;
+      s.style.transform = `translateY(${((1 - easeOut(prog(t, at, 0.25))) * 30).toFixed(1)}px) scale(${(i === 4 ? lerp(1.5, 1, easeOut(prog(t, at, 0.3))) : 1).toFixed(3)})`;
+    });
+    if (!isNaN(resVal)) resEl.textContent = t < e[4] ? '0' : (prog(t, e[4], 0.45) >= 1 ? res : Math.round(lerp(0, resVal, easeOut(prog(t, e[4], 0.45)))));
+    resEl.style.textShadow = t >= e[4] ? `0 0 ${(30 * (1 - prog(t, e[4], 0.8)) + 10).toFixed(1)}px rgba(245,197,66,.6)` : '';
+  };
+}
+
+// ---------------- scene manager with transitions ----------------
+const SCENES = [];
+function scene(from, to, enter, build) { const root = A(document.getElementById('scenes'), 'scene'); SCENES.push({ root, from, to, enter, draw: build(root) }); }
+function drawScenes(t) {
+  let inBlur = 0, outBlur = 0;
+  SCENES.forEach((s) => {
+    const on = t >= s.from - 0.01 && t < s.to + 0.3;
+    s.root.style.display = on ? 'block' : 'none';
+    if (!on) return;
+    const pin = easeOut(prog(t, s.from, 0.42)), pout = easeInOut(prog(t, s.to, 0.3));
+    const drift = 1 + 0.035 * prog(t, s.from, s.to - s.from); // slow camera push-in
+    let tx = 0, ty = 0, sc = drift, op = 1, blur = 0, filt = '';
+    if (s.enter === 'swipe') { tx = (1 - pin) * 1080; filt = pin < 1 ? 'url(#mbIn)' : ''; inBlur = (1 - pin) * 60; }
+    if (s.enter === 'zoom') { sc *= lerp(1.35, 1, pin); blur = (1 - pin) * 16; op = Math.min(1, pin * 1.6); }
+    if (s.enter === 'up') { ty = (1 - pin) * 500; op = Math.min(1, pin * 2); blur = (1 - pin) * 8; }
+    if (s.enter === 'punch') { sc *= lerp(0.6, 1, back(pin)); op = Math.min(1, pin * 3); }
+    if (t >= s.to) { // exit: push left + fade, with motion blur
+      tx += -pout * 700; op *= 1 - pout; sc *= lerp(1, 0.94, pout);
+      if (pout > 0 && pout < 1) { filt = 'url(#mbOut)'; outBlur = pout * 50; }
+    }
+    s.root.style.opacity = op.toFixed(3);
+    s.root.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+    s.root.style.filter = (blur > 0.2 ? `blur(${blur.toFixed(1)}px) ` : '') + filt;
+    s.draw(t);
+  });
+  document.getElementById('mbInG').setAttribute('stdDeviation', `${inBlur.toFixed(1)} 0`);
+  document.getElementById('mbOutG').setAttribute('stdDeviation', `${outBlur.toFixed(1)} 0`);
+}
+
+// ================= 1. weigh yourself (0 → s2) =================
+scene(0, C.s2, 'zoom', (r) => {
+  const ttl = B(r, 'title', 'الوزن ديالك', 540, 260, 1080, 110);
+  const sc = B(r, 'ico', `<svg viewBox="0 0 400 400" width="460" height="460"><defs>
+      <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2b31"/><stop offset="1" stop-color="#121215"/></linearGradient>
+      <linearGradient id="ed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a6"/><stop offset="1" stop-color="#c58a12"/></linearGradient></defs>
+      <rect x="40" y="40" width="320" height="320" rx="70" fill="url(#ed)"/><rect x="50" y="50" width="300" height="300" rx="62" fill="url(#sg)"/>
+      <rect x="120" y="90" width="160" height="80" rx="18" fill="#060607" stroke="rgba(245,197,66,.5)" stroke-width="3"/>
+      <ellipse cx="135" cy="270" rx="45" ry="58" fill="rgba(255,255,255,.06)"/><ellipse cx="265" cy="270" rx="45" ry="58" fill="rgba(255,255,255,.06)"/></svg>`, 540, 640, 460, 460);
+  const disp = B(r, 'lat', '00', 540, 538, 160, 80, { textAlign: 'center', fontSize: '60px', color: '#f5c542', lineHeight: '80px', textShadow: '0 0 16px rgba(245,197,66,.8)' });
+  const kg = B(r, 'lat', 'kg', 650, 548, 60, 60, { fontSize: '28px', color: 'rgba(245,197,66,.8)' });
+  const x30 = B(r, 'chip g lat', '× 30', 790, 880, 300, 130, { fontSize: '96px', lineHeight: '118px', height: '130px', borderRadius: '65px', textAlign: 'center', padding: '0' });
+  return (t) => {
+    pop(ttl, t, C.weigh);
+    const p = easeOut(prog(t, 0.1, 0.55));
+    sc.style.opacity = p; sc.style.transform = `translateY(${((1 - p) * 120).toFixed(1)}px) rotate(${lerp(-6, 0, p).toFixed(2)}deg)`;
+    disp.style.opacity = kg.style.opacity = p;
+    disp.textContent = String(Math.round(lerp(0, 80, easeOut(prog(t, 0.35, 0.75))))).padStart(2, '0');
+    const j = glitch(x30, t, C.x30);
+    sticker(x30, popScale(t, C.x30), -8, `translateX(${j.toFixed(1)}px)`);
+  };
+});
+
+// ================= 2. calculator 80 × 30 = 2400 =================
+scene(C.s2, C.s3, 'swipe', (r) => {
+  const kgChip = B(r, 'chip w lat', '80 kg', 540, 170, 260, 92, { textAlign: 'center', padding: '0' });
+  const keys = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', '.', '=', '+'];
+  const calc = B(r, 'card', `<div class="dsp lat" style="position:absolute;left:40px;right:40px;top:36px;height:170px;border-radius:30px;background:#060607;border:2px solid rgba(245,197,66,.3);
+      display:flex;align-items:center;justify-content:flex-end;padding:0 34px;font-size:96px;color:#fff;white-space:nowrap;overflow:hidden"></div>
+    <div class="kp" style="position:absolute;left:40px;right:40px;top:236px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;direction:ltr">
+      ${keys.map((k) => `<div class="k" data-k="${k}" style="height:104px;border-radius:26px;background:${k === '=' ? 'linear-gradient(180deg,#ffe08a,#e3a92f)' : '#222227'};color:${k === '=' ? '#0a0a0b' : '#fff'};
+        display:flex;align-items:center;justify-content:center;font-size:56px;font-family:Plex">${k}</div>`).join('')}</div>`, 540, 640, 640, 800);
+  const dsp = calc.querySelector('.dsp');
+  const K = Object.fromEntries([...calc.querySelectorAll('.k')].map((k) => [k.dataset.k, k]));
+  const kcal = B(r, 'ico', ICON('fire'), 880, 300, 170, 170);
+  const lbl = B(r, 'chip g lat', 'CALORIES', 830, 1040, 380, 92, { textAlign: 'center', padding: '0' });
+  const e = C.eq1;
+  const presses = [[e[0], '8'], [e[0] + 0.12, '0'], [e[1], '×'], [e[2], '3'], [e[2] + 0.12, '0'], [e[3], '=']];
+  return (t) => {
+    pop(kgChip, t, C.kg80, -3);
+    const p = easeOut(prog(t, C.s2 + 0.1, 0.5));
+    calc.style.opacity = p; calc.style.transform = `translateY(${((1 - p) * 80).toFixed(1)}px) rotateX(${lerp(20, 0, p).toFixed(1)}deg)`;
+    let txt = '';
+    if (t >= e[0]) txt = '8'; if (t >= e[0] + 0.12) txt = '80'; if (t >= e[1]) txt = '80 ×'; if (t >= e[2]) txt = '80 × 3'; if (t >= e[2] + 0.12) txt = '80 × 30';
+    if (t >= e[4]) txt = String(Math.round(lerp(0, 2400, easeOut(prog(t, e[4], 0.55)))));
+    dsp.textContent = txt;
+    dsp.style.color = t >= e[4] ? '#f5c542' : '#fff';
+    dsp.style.textShadow = t >= e[4] ? '0 0 24px rgba(245,197,66,.7)' : '';
+    Object.values(K).forEach((k) => { k.style.transform = ''; k.style.boxShadow = ''; });
+    presses.forEach(([at, k]) => { const q = prog(t, at, 0.18); if (q > 0 && q < 1) { K[k].style.transform = `scale(${(1 - 0.12 * Math.sin(q * Math.PI)).toFixed(3)})`; K[k].style.boxShadow = '0 0 0 4px rgba(245,197,66,.8)'; } });
+    sticker(kcal, popScale(t, C.kcal1), 10);
+    pop(lbl, t, C.kcal1 + 0.1, -3);
+  };
+});
+
+// ================= 3. maintenance estimate =================
+scene(C.s3, C.s4, 'zoom', (r) => {
+  const gauge = B(r, 'ico', `<svg viewBox="0 0 600 340" width="760" height="430"><defs><linearGradient id="ga" x1="0" x2="1"><stop offset="0" stop-color="#555"/><stop offset=".5" stop-color="#f5c542"/><stop offset="1" stop-color="#555"/></linearGradient></defs>
+    <path d="M60 300 A240 240 0 0 1 540 300" stroke="rgba(255,255,255,.08)" stroke-width="44" fill="none" stroke-linecap="round"/>
+    <path class="arc" d="M60 300 A240 240 0 0 1 540 300" stroke="url(#ga)" stroke-width="44" fill="none" stroke-linecap="round" stroke-dasharray="754" stroke-dashoffset="754"/>
+    <g class="ndl"><path d="M292 300 L300 90 L308 300 Z" fill="#fff"/></g><circle cx="300" cy="300" r="26" fill="#fff"/></svg>`, 540, 470, 760, 430);
+  const arc = gauge.querySelector('.arc'), ndl = gauge.querySelector('.ndl'); ndl.style.transformOrigin = '300px 300px';
+  const num = B(r, 'kbig goldtxt', '2400', 540, 760, 1000, 230);
+  const unit = B(r, 'unit lat', 'kcal', 540, 880, 300, 80, { textAlign: 'center' });
+  const est = B(r, 'chip d', '≈ تقديري', 300, 1040, 330, 92, { textAlign: 'center', padding: '0' });
+  const keep = B(r, 'chip g', 'المحافظة على الوزن', 720, 1040, 500, 92, { textAlign: 'center', padding: '0' });
+  const bal = B(r, 'ico', ICON('balance'), 540, 470, 150, 150);
+  return (t) => {
+    const g = easeInOut(prog(t, C.s3 + 0.1, 0.9));
+    arc.style.strokeDashoffset = (754 * (1 - g)).toFixed(1);
+    ndl.style.transform = `rotate(${(lerp(-90, 0, g) + Math.sin(t * 5) * 1.5 * g).toFixed(2)}deg)`;
+    sticker(bal, popScale(t, C.s3 + 0.5), 0);
+    pop(num, t, C.s3 + 0.15); pop(unit, t, C.s3 + 0.3);
+    pop(est, t, C.est, -3); pop(keep, t, C.keep, 2);
+  };
+});
+
+// ================= 4. section 02: goal =================
+scene(C.s4, C.s5, 'punch', (r) => {
+  const n = B(r, 'h-num', '02', 540, 420, 700, 320, { textAlign: 'center' });
+  const ttl = B(r, 'title goldtxt', 'حسب الهدف ديالك', 540, 700, 1080, 120, { fontSize: '100px' });
+  const tg = B(r, 'ico', ICON('target'), 540, 930, 220, 220);
+  return (t) => {
+    const j = glitch(ttl, t, C.goal);
+    pop(n, t, C.s4); sticker(ttl, popScale(t, C.goal), 0, `translateX(${j.toFixed(1)}px)`);
+    sticker(tg, popScale(t, C.goal + 0.15), Math.sin(t * 2) * 5);
+  };
+});
+
+// ================= 5. cutting: number line =================
+scene(C.s5, C.s6, 'swipe', (r) => {
+  const fire = B(r, 'ico', ICON('fire'), 860, 260, 210, 210);
+  const ttl = B(r, 'title', 'تنقص الدهون', 420, 230, 640, 110, { textAlign: 'right' });
+  const tag = B(r, 'chip g lat', 'CUTTING', 330, 350, 300, 92, { textAlign: 'center', padding: '0' });
+  const nl = A(r, 'nl');
+  const X = (v) => ((v - 1800) / 1000) * 900;
+  nl.innerHTML = `<div class="axis"></div>${[1800, 1900, 2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800].map((v) => `<div class="tk" style="left:${X(v) - 2}px"></div>${v % 200 === 0 ? `<div class="lb" style="left:${X(v)}px">${v}</div>` : ''}`).join('')}
+    <div class="seg" style="left:${X(1900)}px;width:0"></div><div class="mk" style="left:${X(2400)}px"></div>`;
+  const seg = nl.querySelector('.seg'), mk = nl.querySelector('.mk');
+  const m300 = B(r, 'chip d lat', '− 300', 560, 560, 220, 92, { textAlign: 'center', padding: '0' });
+  const m500 = B(r, 'chip d lat', '− 500', 330, 560, 220, 92, { textAlign: 'center', padding: '0' });
+  const res = B(r, 'kbig goldtxt', '1900 – 2100', 540, 1030, 1080, 170, { fontSize: '140px' });
+  return (t) => {
+    sticker(fire, popScale(t, C.s5 + 0.2), -6, `translateY(${(Math.sin(t * 6) * 6).toFixed(1)}px)`);
+    rise(ttl, t, C.s5 + 0.1); pop(tag, t, C.cutTag, -3);
+    rise(nl, t, C.s5 + 0.4, 40);
+    pop(m300, t, C.cutMinus[0], -3); pop(m500, t, C.cutMinus[1], 3);
+    const mv = easeInOut(prog(t, C.cutMinus[0], C.cutRange[0] - C.cutMinus[0]));
+    mk.style.left = `${lerp(X(2400), X(2000), mv)}px`;
+    const s = easeOut(prog(t, C.cutRange[0], 0.5));
+    seg.style.left = `${X(2100) - (X(2100) - X(1900)) * s}px`; seg.style.width = `${(X(2100) - X(1900)) * s}px`;
+    const j = glitch(res, t, C.cutRange[0]);
+    sticker(res, popScale(t, C.cutRange[0]), 0, `translateX(${j.toFixed(1)}px)`);
+  };
+});
+
+// ================= 6. bulking: stacked blocks =================
+scene(C.s6, C.s7, 'swipe', (r) => {
+  const arm = B(r, 'ico', ICON('biceps'), 860, 260, 210, 210);
+  const ttl = B(r, 'title', 'تضخم', 560, 230, 400, 110, { textAlign: 'right' });
+  const tag = B(r, 'chip g lat', 'BULKING', 300, 230, 320, 92, { textAlign: 'center', padding: '0' });
+  const base = B(r, 'stk glass', '2400', 300, 930, 300, 220);
+  const plus = A(r, 'stk', '+ 200', { left: '150px', width: '300px', top: '700px', height: '110px', background: 'linear-gradient(180deg,#ffe08a,#e3a92f)', color: '#0a0a0b', transformOrigin: '50% 100%' });
+  const arrow = B(r, 'lat', '→', 560, 760, 120, 120, { fontSize: '110px', color: '#f5c542', textAlign: 'center' });
+  const res = B(r, 'goldtxt lat', '2600<br>–<br>2700', 830, 760, 400, 460, { fontSize: '130px', lineHeight: '1.05', textAlign: 'center' });
+  const un = B(r, 'unit lat', 'kcal', 830, 1030, 300, 80, { textAlign: 'center' });
+  return (t) => {
+    sticker(arm, popScale(t, C.s6 + 0.2), 6); rise(ttl, t, C.s6 + 0.1); pop(tag, t, C.bulkTag, 3);
+    rise(base, t, C.s6 + 0.4, 80);
+    const q = easeOut(prog(t, C.bulkPlus[0], 0.4)), g = easeInOut(prog(t, C.bulkPlus[1], 0.4));
+    plus.style.opacity = t >= C.bulkPlus[0] ? 1 : 0;
+    const h = lerp(110, 165, g); plus.style.height = h + 'px'; plus.style.top = (810 - h) + 'px';
+    plus.textContent = t >= C.bulkPlus[1] ? '+ 300' : '+ 200';
+    plus.style.transform = `translateY(${((1 - q) * -400).toFixed(1)}px)`;
+    pop(arrow, t, C.bulkRange[0] - 0.2);
+    const j = glitch(res, t, C.bulkRange[0]);
+    sticker(res, popScale(t, C.bulkRange[0]), 0, `translateX(${j.toFixed(1)}px)`); pop(un, t, C.bulkRange[0] + 0.2);
+  };
+});
+
+// ================= 7. recomposition =================
+scene(C.s7, C.s8, 'up', (r) => {
+  const bal = B(r, 'ico', ICON('balance'), 540, 230, 220, 220);
+  const up = B(r, 'chip w', '▲ العضلات', 330, 410, 380, 92, { textAlign: 'center', padding: '0' });
+  const dn = B(r, 'chip d', '▼ الدهون', 770, 410, 340, 92, { textAlign: 'center', padding: '0' });
+  const near = B(r, 'card', `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <div style="font-size:44px;color:rgba(255,255,255,.65)">قريب من المحافظة</div><div class="goldtxt lat" style="font-size:150px;line-height:1.05">≈ 2400</div></div>`, 540, 640, 760, 270);
+  const fp = B(r, 'card', `<div class="ico" style="position:absolute;right:26px;top:20px;width:120px;height:120px">${ICON('meat')}</div><div style="position:absolute;right:160px;top:44px;font-size:52px">البروتين</div>`, 540, 875, 960, 150, { borderRadius: '40px' });
+  const fr = B(r, 'card', `<div class="ico" style="position:absolute;right:26px;top:20px;width:120px;height:120px">${ICON('lifter')}</div><div style="position:absolute;right:160px;top:44px;font-size:52px">تمارين المقاومة</div>`, 540, 1040, 960, 150, { borderRadius: '40px' });
+  // these two cards share space with the captions late in the scene, so they sit higher and shrink a bit
+  return (t) => {
+    const tilt = Math.sin(prog(t, C.recomp, 1.2) * Math.PI * 2) * 8 * (1 - prog(t, C.recomp, 1.4));
+    sticker(bal, popScale(t, C.s7 + 0.1), tilt);
+    pop(up, t, C.recomp, -3); pop(dn, t, C.recompFat, 3);
+    const q = easeOut(prog(t, C.maint - 0.6, 0.45)); near.style.opacity = q; near.style.transform = `scale(${lerp(0.85, 1, q).toFixed(3)})`;
+    [[fp, C.focusP], [fr, C.focusR]].forEach(([d, at], i) => { const p = easeOut(prog(t, at, 0.4)); d.style.opacity = p; d.style.transform = `translateX(${((1 - p) * (i ? -200 : 200)).toFixed(1)}px)`; });
+  };
+});
+
+// ================= 8. section 03: macros + key point =================
+scene(C.s8, C.s9, 'zoom', (r) => {
+  const n = B(r, 'h-num', '03', 540, 300, 700, 320, { textAlign: 'center' });
+  const ttl = B(r, 'title', 'كيفاش تحسب', 540, 520, 1080, 110);
+  const M = [['meat', 'البروتين'], ['rice', 'الكارب'], ['avocado', 'الدهون']].map(([ic, nm], i) => B(r, 'card', `<div class="ico" style="position:absolute;left:55px;top:26px;width:170px;height:170px">${ICON(ic)}</div><div style="position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:48px">${nm}</div>`, 540 + (1 - i) * 320, 790, 280, 290));
+  const key = B(r, 'chip g', 'هادي أهم نقطة!', 540, 1030, 600, 120, { fontSize: '70px', lineHeight: '110px', height: '120px', borderRadius: '60px', textAlign: 'center', padding: '0' });
+  return (t) => {
+    pop(n, t, C.s8 + 0.05); rise(ttl, t, C.q3);
+    M.forEach((d, i) => { const at = C.macros[i]; const p = back(prog(t, at, 0.45)); d.style.opacity = t >= at ? 1 : 0; d.style.transform = `translateY(${((1 - Math.min(1, p)) * 200).toFixed(1)}px) rotate(${((1 - Math.min(1, p)) * (i - 1) * 12).toFixed(1)}deg)`; });
+    const j = glitch(key, t, C.key);
+    sticker(key, popScale(t, C.key), -2, `translateX(${j.toFixed(1)}px)`);
+    const punch = t >= C.key ? 1 + 0.06 * Math.sin(prog(t, C.key, 0.3) * Math.PI) : 1;
+    r.style.transform += ` scale(${punch.toFixed(3)})`;
+  };
+});
+
+// macro hero (used by protein and fat, laid out differently)
+// ================= 9. protein =================
+scene(C.s9, C.s10, 'swipe', (r) => {
+  const disc = B(r, 'disc', '', 300, 330, 440, 440);
+  const im = B(r, 'ico', ICON('meat'), 300, 320, 300, 300);
+  const nm = B(r, 'title goldtxt', 'البروتين', 770, 230, 520, 120, { fontSize: '104px', textAlign: 'right' });
+  const rg = B(r, 'lat', '<b class="a">1.6</b> – <b class="b">2.2</b><span style="font-size:46px;color:rgba(255,255,255,.65)"> g/kg</span>', 720, 400, 600, 130, { fontSize: '92px', textAlign: 'right', whiteSpace: 'nowrap' });
+  const per = B(r, 'chip d', 'لكل كيلو من وزن الجسم', 640, 540, 620, 92, { textAlign: 'center', padding: '0', fontSize: '46px' });
+  const eq = equation(r, 680, ['80 kg', '×', '2', '160', 'g'], C.pEq);
+  const day = B(r, 'chip g', 'فالنهار', 540, 960, 280, 92, { textAlign: 'center', padding: '0' });
+  const a = rg.querySelector('.a'), b = rg.querySelector('.b');
+  return (t) => {
+    const p = back(prog(t, C.pTag, 0.5)); disc.style.transform = `scale(${Math.max(0, p).toFixed(3)})`; disc.style.opacity = t >= C.pTag ? 1 : 0;
+    sticker(im, popScale(t, C.pTag + 0.05), -8, `translateY(${(Math.sin(t * 2.2) * 10).toFixed(1)}px)`);
+    rise(nm, t, C.pTag + 0.1, 40);
+    rg.style.opacity = t >= C.pRange ? 1 : 0;
+    count(a, t, C.pRange, 1.6, 0.4, 1); count(b, t, C.pRange + 0.4, 2.2, 0.4, 1);
+    pop(per, t, C.pPer, -2);
+    eq(t); pop(day, t, C.pRes, 3);
+  };
+});
+
+// ================= 10. healthy fats =================
+scene(C.s10, C.s11, 'swipe', (r) => {
+  const im = B(r, 'ico', ICON('avocado'), 540, 260, 260, 260);
+  const nm = B(r, 'title', 'الدهون الصحية', 540, 470, 1080, 120, { fontSize: '96px' });
+  // slider 0.6 → 1 with knob landing on 0.8
+  const sl = A(r, '', `<div style="position:absolute;left:0;right:0;top:46px;height:16px;border-radius:8px;background:rgba(255,255,255,.12)"></div>
+    <div class="fill" style="position:absolute;left:0;top:46px;height:16px;border-radius:8px;background:linear-gradient(90deg,#ffe08a,#e3a92f);width:0"></div>
+    <div class="kn" style="position:absolute;top:20px;width:68px;height:68px;border-radius:50%;background:#fff;box-shadow:0 0 0 10px rgba(245,197,66,.35);left:-34px"></div>
+    <div class="lat" style="position:absolute;left:-30px;top:96px;font-size:52px">0.6</div><div class="lat" style="position:absolute;right:-20px;top:96px;font-size:52px">1</div>
+    <div class="lat kv" style="position:absolute;top:96px;font-size:52px;color:#f5c542;transform:translateX(-50%)">0.8</div>
+    <div class="lat" style="position:absolute;left:0;right:0;top:-60px;text-align:center;font-size:44px;color:rgba(255,255,255,.65)">g / kg</div>`,
+    { left: '170px', top: '620px', width: '740px', height: '180px', direction: 'ltr' });
+  const fill = sl.querySelector('.fill'), kn = sl.querySelector('.kn'), kv = sl.querySelector('.kv');
+  const eq = equation(r, 850, ['80 kg', '×', '0.8', '64', 'g'], C.fEq, 'small');
+  return (t) => {
+    sticker(im, popScale(t, C.fTag), 6, `translateY(${(Math.sin(t * 2.5) * 8).toFixed(1)}px)`);
+    rise(nm, t, C.fTag + 0.1);
+    rise(sl, t, C.fRange - 0.2, 40);
+    const k = easeInOut(prog(t, C.fRange, 0.7)) * 1 - easeInOut(prog(t, C.fPer + 0.3, 0.6)) * 0.5; // sweep across, settle on 0.8 (middle)
+    fill.style.width = `${(k * 740).toFixed(1)}px`; kn.style.left = `${(k * 740 - 34).toFixed(1)}px`;
+    kv.style.left = `${(k * 740).toFixed(1)}px`; kv.style.opacity = t >= C.fPer + 0.8 ? 1 : 0;
+    eq(t);
+  };
+});
+
+// ================= 11. carbs = what's left =================
+scene(C.s11, C.s12, 'swipe', (r) => {
+  const im = B(r, 'ico', ICON('rice'), 860, 250, 220, 220);
+  const nm = B(r, 'title goldtxt', 'الكاربوهيدرات', 420, 250, 700, 120, { fontSize: '96px', textAlign: 'right' });
+  const R = 220, Cc = 2 * Math.PI * R;
+  const ring = B(r, 'ico', `<svg viewBox="0 0 560 560" width="560" height="560"><circle cx="280" cy="280" r="${R}" stroke="rgba(255,255,255,.08)" stroke-width="64" fill="none"/>
+    <circle class="sP" cx="280" cy="280" r="${R}" stroke="#f5c542" stroke-width="64" fill="none" transform="rotate(-90 280 280)" stroke-dasharray="0 ${Cc}"/>
+    <circle class="sF" cx="280" cy="280" r="${R}" stroke="#ffffff" stroke-width="64" fill="none" transform="rotate(-90 280 280)" stroke-dasharray="0 ${Cc}"/>
+    <circle class="sC" cx="280" cy="280" r="${R}" stroke="#b07c12" stroke-width="64" fill="none" transform="rotate(-90 280 280)" stroke-dasharray="0 ${Cc}"/></svg>`, 300, 700, 560, 560);
+  const [sP, sF, sC] = ['.sP', '.sF', '.sC'].map((q) => ring.querySelector(q));
+  const lbls = [['البروتين', 'cP', C.kP], ['الدهون', 'cF', C.kF], ['الباقي ← الكارب', 'cC', C.kLeft]].map(([tx, cl, at], i) =>
+    ({ d: B(r, '', `<i class="${cl}" style="display:inline-block;width:40px;height:40px;border-radius:12px;margin-left:16px;vertical-align:-6px"></i>${tx}`, 800, 560 + i * 120, 480, 90, { fontSize: '50px', textAlign: 'right' }), at }));
+  const fP = 640 / 2400, fF = 576 / 2400, fC = 1184 / 2400;
+  return (t) => {
+    sticker(im, popScale(t, C.kTag), -6); rise(nm, t, C.kTag + 0.1);
+    rise(ring, t, C.kTag + 0.3, 50);
+    const p = easeInOut(prog(t, C.kP, 0.6)) * fP, f = easeInOut(prog(t, C.kF, 0.6)) * fF, cc = easeInOut(prog(t, C.kLeft, 0.9)) * fC;
+    sP.setAttribute('stroke-dasharray', `${(p * Cc).toFixed(1)} ${Cc}`);
+    sF.setAttribute('stroke-dasharray', `0 ${(fP * Cc).toFixed(1)} ${(f * Cc).toFixed(1)} ${Cc}`);
+    sC.setAttribute('stroke-dasharray', `0 ${((fP + fF) * Cc).toFixed(1)} ${(cc * Cc).toFixed(1)} ${Cc}`);
+    sC.style.filter = t >= C.kTo ? `drop-shadow(0 0 ${(12 + 8 * Math.sin(t * 6)).toFixed(1)}px rgba(245,197,66,.8))` : '';
+    lbls.forEach(({ d, at }) => rise(d, t, at, 30));
+  };
+});
+
+// ================= 12. rule: 4 / 4 / 9 kcal per gram =================
+scene(C.s12, C.s13, 'zoom', (r) => {
+  const br = B(r, 'ico', ICON('brain'), 540, 230, 190, 190);
+  const ttl = B(r, 'title goldtxt', 'قاعدة عقل عليها', 540, 420, 1080, 120, { fontSize: '100px' });
+  const T3 = [['meat', 'بروتين', '4', C.ruleP], ['rice', 'كارب', '4', C.ruleC], ['avocado', 'دهون', '9', C.ruleF]].map(([ic, nm, v, at], i) =>
+    ({ d: B(r, 'card tile', `<div class="ico im">${ICON(ic)}</div><div class="nm">${nm}</div><b class="${v === '9' ? 'goldtxt' : ''}">${v}</b><small>kcal / g</small>`, 540 + (1 - i) * 330, 790, 300, 420), at, big: v === '9' }));
+  return (t) => {
+    sticker(br, popScale(t, C.s12 + 0.05), Math.sin(t * 3) * 4);
+    const j = glitch(ttl, t, C.rule); sticker(ttl, popScale(t, C.rule), 0, `translateX(${j.toFixed(1)}px)`);
+    T3.forEach(({ d, at, big }) => {
+      const p = back(prog(t, at, 0.45)); d.style.opacity = t >= at ? 1 : 0;
+      d.style.transform = `perspective(800px) rotateY(${((1 - Math.min(1, p)) * 90).toFixed(1)}deg) scale(${(big && t >= at + 0.45 ? 1.06 : 1).toFixed(3)})`;
+      d.style.borderColor = big && t >= at ? 'rgba(245,197,66,.7)' : '';
+    });
+  };
+});
+
+// ================= 13. set-up: same example =================
+scene(C.s13, C.s14, 'up', (r) => {
+  const ttl = B(r, 'title', 'كيفاش نحسبو الكارب؟', 540, 220, 1080, 120, { fontSize: '88px' });
+  const flow = B(r, '', `<span class="chip w">البروتين</span><span style="font-size:70px;color:#f5c542;margin:0 18px">+</span><span class="chip w">الدهون</span><span style="font-size:70px;color:#f5c542;margin:0 18px">←</span><span class="chip g lat">kcal</span>`,
+    540, 400, 1040, 110, { display: 'flex', alignItems: 'center', justifyContent: 'center' });
+  const prof = B(r, 'card', `<div class="ico" style="position:absolute;right:40px;top:40px;width:220px;height:220px">${ICON('lifter')}</div>
+    <div style="position:absolute;right:300px;top:56px;font-size:46px;color:rgba(255,255,255,.6)">الوزن</div><div class="lat v1 goldtxt" style="position:absolute;right:300px;top:100px;font-size:110px;line-height:1.1">80 kg</div>
+    <div style="position:absolute;right:300px;top:240px;font-size:46px;color:rgba(255,255,255,.6)">السعرات</div><div class="lat v2" style="position:absolute;right:300px;top:284px;font-size:110px;line-height:1.1">2400 kcal</div>`, 540, 800, 900, 460);
+  const v1 = prof.querySelector('.v1'), v2 = prof.querySelector('.v2');
+  return (t) => {
+    rise(ttl, t, C.nQ); rise(flow, t, C.nFirst, 40);
+    const p = easeOut(prog(t, C.person, 0.5)); prof.style.opacity = p; prof.style.transform = `translateY(${((1 - p) * 120).toFixed(1)}px)`;
+    v1.style.opacity = t >= C.pKg ? 1 : 0.15; v2.style.opacity = t >= C.pKcal ? 1 : 0.15;
+    v1.style.transform = `scale(${(1 + 0.12 * Math.sin(prog(t, C.pKg, 0.3) * Math.PI)).toFixed(3)})`;
+    v2.style.transform = `scale(${(1 + 0.12 * Math.sin(prog(t, C.pKcal, 0.3) * Math.PI)).toFixed(3)})`;
+  };
+});
+
+// budget bar shared by scenes 14–16 (2400 kcal split)
+function budget(parent) {
+  const b = A(parent, 'bud', `<div class="cap lat"><b>2400</b> kcal</div><div class="lg"><span><i class="cP"></i>بروتين</span><span><i class="cF"></i>دهون</span><span><i class="cC"></i>كارب</span></div>
+    <div class="bar"><i class="cP p" style="left:0;width:0"></i><i class="cF f" style="width:0"></i><i class="cC c" style="width:0"></i></div>`);
+  const [p, f, c] = ['.p', '.f', '.c'].map((q) => b.querySelector(q));
+  return (t, P, F, Cc) => {
+    p.style.width = (P * 900 / 2400) + 'px';
+    f.style.left = (P * 900 / 2400) + 'px'; f.style.width = (F * 900 / 2400) + 'px';
+    c.style.left = ((P + F) * 900 / 2400) + 'px'; c.style.width = (Cc * 900 / 2400) + 'px';
+  };
+}
+const step = (parent, n, txt, top) => A(parent, 'step', `<div class="n">${n}</div><div class="t">${txt}</div>`, { right: '70px', top: top + 'px' });
+
+// ================= 14. step 1: protein calories =================
+scene(C.s14, C.s15, 'swipe', (r) => {
+  const bud = budget(r);
+  const st = step(r, '01', 'البروتين', 330);
+  const im = B(r, 'ico', ICON('meat'), 190, 380, 160, 160);
+  const e1 = equation(r, 490, ['80', '×', '2', '160', 'g'], C.xEq, 'small');
+  const ar = B(r, 'arrow', '', 540, 735, 8, 90);
+  const lbl = B(r, 'chip d', 'السعرات ديالو', 540, 735, 340, 80, { fontSize: '40px', lineHeight: '72px', height: '80px', textAlign: 'center', padding: '0' });
+  const e2 = equation(r, 820, ['160', '×', '4', '640', 'kcal'], C.xEq2);
+  return (t) => {
+    bud(t, easeOut(prog(t, C.xEq2[4], 0.6)) * 640, 0, 0); rise(bud.el || r.querySelector('.bud'), t, C.s14 + 0.1, 30);
+    rise(st, t, C.xTag, 30); sticker(im, popScale(t, C.xTag + 0.1), -8);
+    e1(t); ar.style.opacity = 0; pop(lbl, t, C.xKnow); e2(t);
+  };
+});
+
+// ================= 15. step 2: fat calories =================
+scene(C.s15, C.s16, 'swipe', (r) => {
+  const bud = budget(r);
+  const st = step(r, '02', 'الدهون', 330);
+  const im = B(r, 'ico', ICON('avocado'), 190, 380, 160, 160);
+  const e1 = equation(r, 490, ['80', '×', '0.8', '64', 'g'], C.yEq, 'small');
+  const lbl = B(r, 'chip d', 'السعرات ديالها', 540, 735, 360, 80, { fontSize: '40px', lineHeight: '72px', height: '80px', textAlign: 'center', padding: '0' });
+  const e2 = equation(r, 820, ['64', '×', '9', '576', 'kcal'], C.yEq2);
+  return (t) => {
+    bud(t, 640, easeOut(prog(t, C.yEq2[4], 0.6)) * 576, 0);
+    rise(st, t, C.yTag, 30); sticker(im, popScale(t, C.yTag + 0.1), 8);
+    e1(t); pop(lbl, t, C.yKnow); e2(t);
+  };
+});
+
+// ================= 16. step 3: carbs =================
+scene(C.s16, C.s17, 'swipe', (r) => {
+  const bud = budget(r);
+  const st = step(r, '03', 'الكاربوهيدرات', 330);
+  const im = B(r, 'ico', ICON('rice'), 190, 380, 160, 160);
+  const e1 = equation(r, 470, ['640', '+', '576', '1216', 'kcal'], C.zEq1, 'small');
+  const e2 = equation(r, 660, ['2400', '−', '1216', '1184', 'kcal'], C.zEq2, 'small');
+  const e3 = equation(r, 860, ['1184', '÷', '4', '296', 'g'], C.zEq3);
+  const glow = B(r, '', '', 540, 945, 980, 200, { borderRadius: '44px', boxShadow: '0 0 0 4px rgba(245,197,66,.7), 0 0 60px rgba(245,197,66,.35)' });
+  return (t) => {
+    const left = easeOut(prog(t, C.zEq2[4], 0.6)) * 1184;
+    bud(t, 640, 576, left);
+    rise(st, t, C.zTag, 30); sticker(im, popScale(t, C.zTag + 0.1), -6);
+    e1(t); e2(t); e3(t);
+    glow.style.opacity = t >= C.zEq3[4] ? (0.6 + 0.4 * Math.sin((t - C.zEq3[4]) * 5)).toFixed(3) : 0;
+  };
+});
+
+// ================= 17. final result =================
+scene(C.s17, DURATION + 5, 'zoom', (r) => {
+  const ttl = B(r, 'title goldtxt', 'النتيجة النهائية', 540, 200, 1080, 120, { fontSize: '100px' });
+  const M = [['meat', 'البروتين', 160, C.tP], ['avocado', 'الدهون', 64, C.tF], ['rice', 'الكاربوهيدرات', 296, C.tC]].map(([ic, nm, v, at], i) =>
+    ({ d: B(r, 'card mcard', `<div class="ico im">${ICON(ic)}</div><div class="nm">${nm}</div><b class="${i === 0 ? 'goldtxt' : ''}">0</b><small>g</small>`, 540 + (1 - i) * 330, 560, 300, 430), v, at }));
+  const done = B(r, 'card', `<div class="ico" style="position:absolute;right:30px;top:20px;width:120px;height:120px">${ICON('check')}</div>
+    <div style="position:absolute;right:180px;left:30px;top:38px;font-size:56px;white-space:nowrap">ها نتا حسبتي الماكروز ديالك</div>`, 540, 900, 960, 160, { borderRadius: '40px' });
+  const sp = UI.sparks(r, [[140, 340], [940, 330], [540, 120], [120, 860], [960, 860], [540, 1010]]);
+  return (t) => {
+    const j = glitch(ttl, t, C.tTag); sticker(ttl, popScale(t, C.tTag - 0.2), 0, `translateX(${j.toFixed(1)}px)`);
+    M.forEach(({ d, v, at }) => {
+      const p = back(prog(t, at, 0.45)); d.style.opacity = t >= at ? 1 : 0;
+      d.style.transform = `translateY(${((1 - Math.min(1, p)) * 160).toFixed(1)}px)`;
+      d.querySelector('b').textContent = Math.round(lerp(0, v, easeOut(prog(t, at, 0.6))));
+    });
+    const q = easeOut(prog(t, C.tDone, 0.45)); done.style.opacity = q; done.style.transform = `scale(${lerp(0.8, 1, q).toFixed(3)})`;
+    UI.sparkle(sp, t, C.tDone);
+  };
+});
+
+// ---------------- background life ----------------
+const dusts = Array.from({ length: 18 }, (_, i) => A(document.getElementById('dusts'), 'dust', '', { left: '0', top: '0' }));
+function drawBg(t) {
+  document.getElementById('glow').style.transform = `translate(${(Math.sin(t * 0.25) * 120).toFixed(1)}px, ${(Math.cos(t * 0.2) * 80).toFixed(1)}px)`;
+  const sw = ((t % 9) / 9) * 2400 - 600;
+  document.getElementById('sweep').style.transform = `translateX(${sw.toFixed(1)}px) skewX(-18deg)`;
+  dusts.forEach((d, i) => {
+    const sp = 18 + rnd(i) * 30, x = rnd(i + 3) * 1080 + Math.sin(t * 0.5 + i) * 30, y = 1200 - ((t * sp + rnd(i + 9) * 1200) % 1300);
+    d.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${(0.5 + rnd(i + 5)).toFixed(2)})`;
+    d.style.opacity = (0.15 + 0.35 * rnd(i + 7)).toFixed(2);
+  });
+}
+
+function setTime(t) { drawBg(t); updateCaptions(t); drawScenes(t); }
+UI.boot(setTime, DURATION);
+</script>
+</body>
+</html>

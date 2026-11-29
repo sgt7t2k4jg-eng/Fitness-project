@@ -6,8 +6,8 @@
   // Word durations are estimated from word length (unit = seconds per letter-ish unit).
   K.buildTimeline = function (GROUPS, opts = {}) {
     const { fps = 30, start = 0.1, unit = 0.047, tail = 0.35 } = opts;
-    const clean = (w) => w.replace(/[:،,.]+$/, '');
-    const weight = (w) => (/^\d+$/.test(w) ? 5.5 : w.replace(/[ً-ْ]/g, '').length + 1.5);
+    const clean = (w) => w.replace(/[:،,.!]+$/, '');
+    const weight = opts.weight || ((w) => (/^\d+$/.test(w) ? 5.5 : w.replace(/[ً-ْ]/g, '').length + 1.5));
     const words = [];
     const groups = [];
     let cursor = 0;
@@ -61,7 +61,12 @@
   K.captions = function (capEl, TL, opts = {}) {
     const hi = opts.hi || '#c6ff3d';
     const { words, groups } = TL;
-    const els = words.map((w) => { const s = document.createElement('span'); s.textContent = w.text; return s; });
+    const els = words.map((w) => {
+      const s = document.createElement('span'); s.textContent = w.text;
+      // equations ("80 × 30 = 2400") read left to right inside the RTL caption
+      if (/\d/.test(w.text) && /[×÷=+]|\s-\s/.test(w.text)) { s.style.direction = 'ltr'; s.style.unicodeBidi = 'isolate'; }
+      return s;
+    });
     let shown = -1;
     return function (t) {
       let gi = groups.findIndex((g) => t >= g.start && t < g.end);

@@ -123,6 +123,37 @@ for i, w in enumerate(tl["words"]):
 for ev in tl["sfx"]:
     add(SOUNDS[ev["type"]](ev), max(0, ev["at"]), ev.get("gain", 1.0))
 
+# Optional light music bed (synthesised: soft pad chords, kick, off-beat hats).
+mus = tl.get("music")
+if mus:
+    beat = 60 / mus.get("bpm", 100)
+    t_all = np.arange(N) / SR
+    bed = np.zeros(N)
+    chords = [[220.0, 261.63, 329.63], [174.61, 220.0, 261.63], [196.0, 246.94, 293.66], [164.81, 207.65, 246.94]]  # Am F G E
+    bar = beat * 4
+    for k in range(int(N / SR / bar) + 1):
+        i0 = int(k * bar * SR); i1 = min(N, int((k + 1) * bar * SR))
+        if i0 >= N: break
+        tt_ = t_all[i0:i1] - k * bar
+        env = np.minimum(1, tt_ / 0.4) * np.minimum(1, (bar - tt_) / 0.4)
+        for f in chords[k % 4]:
+            bed[i0:i1] += (np.sin(2 * np.pi * f * tt_) + 0.25 * np.sin(2 * np.pi * f * 2 * tt_)) * env * 0.12
+    for b in range(int(N / SR / beat) + 1):
+        ib = int(b * beat * SR)
+        if b % 2 == 0 and ib < N:
+            s_, t_ = sweep(110, 45, 0.22, 0.6)
+            seg = (s_ * np.exp(-t_ * 18) * 0.9)[: N - ib]
+            bed[ib:ib + len(seg)] += seg
+        ih = int((b + 0.5) * beat * SR)
+        if ih < N:
+            n = rng.standard_normal(int(0.04 * SR))
+            n = (np.diff(n, prepend=0) * np.exp(-np.arange(len(n)) / SR * 90) * 0.18)[: N - ih]
+            bed[ih:ih + len(n)] += n
+    fi = int(1.0 * SR); bed[:fi] *= np.linspace(0, 1, fi)
+    fo = int(1.5 * SR); bed[-fo:] *= np.linspace(1, 0, fo)
+    bed *= mus.get("gain", 0.1) / max(1e-9, np.max(np.abs(bed)))
+    mix[:N] += bed
+
 mix = mix[:N]
 fade = int(.05 * SR)
 mix[-fade:] *= np.linspace(1, 0, fade)
