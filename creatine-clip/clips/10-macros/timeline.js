@@ -183,8 +183,7 @@
   const want = { kcal: 2400, cut: [1900, 2100], bulk: [2600, 2700], p: 160, f: 64, pK: 640, fK: 576, pf: 1216, left: 1184, c: 296 };
   if (JSON.stringify(Object.fromEntries(Object.keys(want).map((k) => [k, M[k]]))) !== JSON.stringify(want)) throw new Error('math check failed');
 
-  const TL = { FPS: 30, DURATION: T.DURATION, OUT: 'macros-calculator.mp4', words: T.words, groups: T.groups, cues: c, sfx,
-    music: { bpm: 100, gain: 0.07 } };
+  const TL = { FPS: 30, DURATION: T.DURATION, OUT: 'macros-calculator.mp4', words: T.words, groups: T.groups, cues: c, sfx };  // no music: sound effects only
   if (typeof module !== 'undefined' && module.exports) module.exports = TL;
   else root.TL = TL;
 })(typeof window !== 'undefined' ? window : globalThis);
