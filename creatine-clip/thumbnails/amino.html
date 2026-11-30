@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Amino acids — 2 images, no text</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0a0a0b; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    background: radial-gradient(900px 800px at 50% 30%, rgba(245,197,66,.13), transparent 70%),
+                radial-gradient(800px 700px at 50% 85%, rgba(245,197,66,.08), transparent 70%), #0a0a0b; }
+  #stage::before { content: ''; position: absolute; inset: 0; opacity: .3;
+    background-image: radial-gradient(rgba(255,255,255,.06) 2px, transparent 2.5px); background-size: 54px 54px; }
+  .abs { position: absolute; }
+  .card { background: #151518; border: 2px solid rgba(255,255,255,.1); border-radius: 56px; box-shadow: 0 30px 60px rgba(0,0,0,.55);
+          display: flex; align-items: center; justify-content: center; }
+  .card img { width: 72%; height: 72%; object-fit: contain; filter: drop-shadow(0 20px 20px rgba(0,0,0,.55)); }
+  svg { position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const slide = +(new URLSearchParams(location.search).get('slide') || 1);
+const st = document.getElementById('stage');
+const add = (html) => st.insertAdjacentHTML('beforeend', html);
+const card = (icon, cx, cy, s, extra = '') => add(`<div class="abs card" style="left:${cx - s / 2}px;top:${cy - s / 2}px;width:${s}px;height:${s}px;${extra}"><img src="../food3d/${icon}.png"></div>`);
+
+// glossy 3D bead (amino acid). kind: 'gold' | 'grey' | colour list for the "different amino acids"
+const DEFS = `<defs>
+  <radialGradient id="gGold" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff6cf"/><stop offset=".35" stop-color="#f5c542"/><stop offset="1" stop-color="#8c5c06"/></radialGradient>
+  <radialGradient id="gGrey" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#b9bcc4"/><stop offset="1" stop-color="#4a4d55"/></radialGradient>
+  <radialGradient id="gAmber" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffe9c4"/><stop offset=".4" stop-color="#e8a24a"/><stop offset="1" stop-color="#7a4510"/></radialGradient>
+  <radialGradient id="gCream" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#efe3c2"/><stop offset="1" stop-color="#8f7f58"/></radialGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="sh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity=".6"/></filter>
+  <marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f5c542"/></marker>
+</defs>`;
+const bead = (x, y, r, fill, glow = false) => `<g filter="url(#${glow ? 'glow' : 'sh'})"><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${fill})"/>
+  <ellipse cx="${x - r * 0.32}" cy="${y - r * 0.38}" rx="${r * 0.32}" ry="${r * 0.2}" fill="rgba(255,255,255,.55)"/></g>`;
+const arrowDown = (x, y1, y2) => `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#f5c542" stroke-width="10" stroke-linecap="round" marker-end="url(#ah)" style="filter:drop-shadow(0 0 8px rgba(245,197,66,.7))"/>`;
+const FILLS = ['gGold', 'gGrey', 'gAmber', 'gCream'];
+
+if (slide === 1) {
+  // ---- protein (animal + plant) -> digestion -> amino acids ----
+  card('meat', 330, 330, 330);
+  card('beans', 750, 330, 330);
+  let svg = DEFS;
+  // plus between the two foods
+  svg += `<g stroke="#f5c542" stroke-width="12" stroke-linecap="round"><line x1="540" y1="300" x2="540" y2="360"/><line x1="510" y1="330" x2="570" y2="330"/></g>`;
+  svg += arrowDown(540, 540, 650);
+  // digestion: a glowing gold ring with turning chevrons
+  svg += `<circle cx="540" cy="790" r="110" fill="rgba(245,197,66,.08)" stroke="#f5c542" stroke-width="8" filter="url(#glow)"/>`;
+  svg += `<circle cx="540" cy="790" r="74" fill="none" stroke="rgba(245,197,66,.45)" stroke-width="6" stroke-dasharray="26 18"/>`;
+  svg += [0, 120, 240].map((a) => `<path d="M540 720 l24 22 l-24 -8 l-24 8 z" fill="#f5c542" transform="rotate(${a} 540 790)"/>`).join('');
+  svg += arrowDown(540, 920, 1010);
+  // the protein chain (linked beads, wavy) ...
+  const chain = Array.from({ length: 11 }, (_, i) => [130 + i * 82, 1110 + Math.sin(i * 0.9) * 40]);
+  svg += `<polyline points="${chain.map((p) => p.join(',')).join(' ')}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
+  svg += chain.map(([x, y], i) => bead(x, y, 34, FILLS[i % 4])).join('');
+  // ... breaking apart: short broken links + scissors-like split marks
+  svg += arrowDown(540, 1200, 1290);
+  // free amino acids, scattered
+  const free = [[150, 1400], [300, 1360], [450, 1430], [620, 1370], [780, 1420], [930, 1380], [220, 1540], [380, 1580], [540, 1520], [700, 1590], [860, 1540], [470, 1680], [640, 1700], [300, 1700], [820, 1690]];
+  svg += free.map(([x, y], i) => bead(x, y, 40 + (i % 3) * 4, FILLS[(i * 3) % 4], i % 4 === 0)).join('');
+  // little "released" sparks around the free beads
+  svg += free.filter((_, i) => i % 3 === 0).map(([x, y]) => `<g stroke="#f5c542" stroke-width="5" stroke-linecap="round" opacity=".8"><line x1="${x + 52}" y1="${y - 46}" x2="${x + 66}" y2="${y - 60}"/><line x1="${x + 60}" y1="${y - 22}" x2="${x + 78}" y2="${y - 24}"/></g>`).join('');
+  add(`<svg width="1080" height="1920" viewBox="0 0 1080 1920">${svg}</svg>`);
+} else {
+  // ---- 20 amino acids: 11 the body makes, 9 essential (must come from food) ----
+  let svg = DEFS;
+  // top: the body (makes 11) — grey group
+  card('biceps', 540, 250, 260);
+  const grey = Array.from({ length: 11 }, (_, i) => { const r = i < 6 ? 0 : 1, c = i < 6 ? i : i - 6, n = r ? 5 : 6; return [540 + (c - (n - 1) / 2) * 140, 560 + r * 140]; });
+  svg += grey.map(([x, y]) => `<line x1="540" y1="390" x2="${x}" y2="${y - 50}" stroke="rgba(255,255,255,.18)" stroke-width="4"/>`).join('');
+  svg += grey.map(([x, y]) => bead(x, y, 52, 'gGrey')).join('');
+  // divider
+  svg += `<line x1="120" y1="880" x2="960" y2="880" stroke="rgba(245,197,66,.35)" stroke-width="4" stroke-dasharray="4 16" stroke-linecap="round"/>`;
+  // bottom: 9 essential — gold, glowing, 3x3
+  const gold = Array.from({ length: 9 }, (_, i) => [540 + ((i % 3) - 1) * 160, 1020 + Math.floor(i / 3) * 160]);
+  svg += `<rect x="290" y="930" width="500" height="500" rx="70" fill="rgba(245,197,66,.06)" stroke="rgba(245,197,66,.6)" stroke-width="5"/>`;
+  svg += gold.map(([x, y]) => bead(x, y, 60, 'gGold', true)).join('');
+  // food -> essential: arrows up from food cards
+  [[230, 1720], [540, 1720], [850, 1720]].forEach(([x, y]) => { svg += `<line x1="${x}" y1="${y - 150}" x2="${x === 540 ? 540 : (x < 540 ? 380 : 700)}" y2="1450" stroke="#f5c542" stroke-width="9" stroke-linecap="round" marker-end="url(#ah)" style="filter:drop-shadow(0 0 8px rgba(245,197,66,.7))"/>`; });
+  add(`<svg width="1080" height="1920" viewBox="0 0 1080 1920">${svg}</svg>`);
+  card('meat', 230, 1720, 230); card('egg', 540, 1720, 230); card('beans', 850, 1720, 230);
+}
+window.ready = Promise.all([...document.images].map((i) => i.decode()));
+</script>
+</body>
+</html>
