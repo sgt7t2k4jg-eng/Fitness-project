@@ -63,8 +63,9 @@
     const { words, groups } = TL;
     const els = words.map((w) => {
       const s = document.createElement('span'); s.textContent = w.text;
-      // equations ("80 × 30 = 2400") read left to right inside the RTL caption
-      if (/\d/.test(w.text) && /[×÷=+]|\s-\s/.test(w.text)) { s.style.direction = 'ltr'; s.style.unicodeBidi = 'isolate'; }
+      // equations ("80 × 30 = 2400") and Latin words ("(AMINO ACIDS)") read left to right inside the RTL caption
+      if ((/\d/.test(w.text) && /[×÷=+]|\s-\s/.test(w.text)) || /^[(\[]?[A-Za-z]/.test(w.text)) { s.style.direction = 'ltr'; s.style.unicodeBidi = 'isolate'; }
+      if (/[A-Za-z]/.test(w.text) && w.text.length > 16) s.style.fontSize = '0.58em'; // long English terms fit on one line
       return s;
     });
     let shown = -1;
