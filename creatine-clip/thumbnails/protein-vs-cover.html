@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Reels cover — شكون حسن؟</title>
+<style>
+  @font-face { font-family: Cairo; font-weight: 900; src: url(../fonts/cairo-arabic-900-normal.woff2) format('woff2'); }
+  @font-face { font-family: Cairo; font-weight: 900; src: url(../fonts/cairo-latin-900-normal.woff2) format('woff2'); unicode-range: U+0000-00FF; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: Cairo; font-weight: 900; color: #fff; }
+  .abs { position: absolute; }
+  /* photo (black bars cropped), lifted a bit: contrast + clarity */
+  #photo { left: 0; top: 0; width: 1080px; height: 1920px; background: url(photos/macros-cover.png) no-repeat; background-size: 1080px auto;
+           background-position: 0 -210px; filter: contrast(1.12) saturate(1.05) brightness(1.06); }
+  /* relighting: darker room, soft key light on the face, coloured rim lights on each side */
+  #room { left: 0; top: 0; width: 1080px; height: 1920px; background: radial-gradient(520px 640px at 600px 1020px, transparent 45%, rgba(0,0,0,.62) 100%); }
+  #key { left: 0; top: 0; width: 1080px; height: 1920px; mix-blend-mode: soft-light;
+         background: radial-gradient(330px 380px at 640px 1000px, rgba(255,236,210,.85), rgba(255,236,210,0) 70%); }
+  #rimL { left: 0; top: 0; width: 1080px; height: 1920px; mix-blend-mode: screen;
+          background: radial-gradient(420px 900px at 120px 1050px, rgba(255,110,20,.42), transparent 70%); }
+  #rimR { left: 0; top: 0; width: 1080px; height: 1920px; mix-blend-mode: screen;
+          background: radial-gradient(420px 900px at 980px 1050px, rgba(80,220,110,.34), transparent 70%); }
+  #shade { left: 0; top: 0; width: 1080px; height: 1920px; background:
+      linear-gradient(180deg, rgba(3,3,4,.97) 0%, rgba(3,3,4,.93) 22%, rgba(3,3,4,.5) 34%, rgba(3,3,4,0) 42%),
+      linear-gradient(0deg, rgba(3,3,4,.96) 0%, rgba(3,3,4,.55) 13%, rgba(3,3,4,0) 25%); }
+
+  .t1 { left: 0; width: 1080px; top: 285px; text-align: center; font-size: 158px; line-height: 1.1; white-space: nowrap;
+        background: linear-gradient(180deg, #fff 30%, #d9d9d9 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+        filter: drop-shadow(0 10px 0 rgba(0,0,0,.75)) drop-shadow(0 0 40px rgba(0,0,0,.6)); }
+  .vs { left: 0; width: 1080px; top: 505px; display: flex; justify-content: center; align-items: center; gap: 22px; }
+  .tag { height: 108px; padding: 0 34px 10px; border-radius: 26px; font-size: 64px; line-height: 100px; white-space: nowrap; box-shadow: 0 12px 30px rgba(0,0,0,.55); }
+  .tag.a { background: linear-gradient(180deg, #ff9a4d, #ff6a00); color: #140700; transform: rotate(-3deg); }
+  .tag.p { background: linear-gradient(180deg, #7fe58e, #2fb84a); color: #031208; transform: rotate(3deg); }
+  .badge { width: 120px; height: 120px; border-radius: 50%; background: #fff; color: #0a0a0a; font-size: 56px; line-height: 108px; text-align: center; direction: ltr;
+           box-shadow: 0 0 0 8px rgba(255,255,255,.18), 0 12px 30px rgba(0,0,0,.6); }
+  /* die-cut stickers */
+  .stk img { width: 100%; height: 100%; object-fit: contain;
+    filter: drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 22px 24px rgba(0,0,0,.65)); }
+  .glowA { filter: drop-shadow(0 0 40px rgba(255,110,20,.55)); }
+  .glowP { filter: drop-shadow(0 0 40px rgba(80,220,110,.45)); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="photo" class="abs"></div>
+  <div id="room" class="abs"></div>
+  <div id="key" class="abs"></div>
+  <div id="rimL" class="abs"></div>
+  <div id="rimR" class="abs"></div>
+  <div id="shade" class="abs"></div>
+
+  <div class="abs t1">شكون حسن؟</div>
+  <div class="abs vs"><span class="tag a">حيواني</span><span class="badge">VS</span><span class="tag p">نباتي</span></div>
+
+  <!-- animal (right side in RTL reading order) -->
+  <div class="abs glowA" style="left:800px;top:700px;width:250px;height:250px"><div class="stk" style="width:100%;height:100%;transform:rotate(9deg)"><img src="../food3d/meat.png"></div></div>
+  <div class="abs glowA" style="left:850px;top:950px;width:190px;height:190px"><div class="stk" style="width:100%;height:100%;transform:rotate(-8deg)"><img src="../food3d/chicken.png"></div></div>
+  <div class="abs glowA" style="left:860px;top:1170px;width:160px;height:160px"><div class="stk" style="width:100%;height:100%;transform:rotate(6deg)"><img src="../food3d/egg.png"></div></div>
+  <!-- plant (left side) -->
+  <div class="abs glowP" style="left:30px;top:700px;width:250px;height:250px"><div class="stk" style="width:100%;height:100%;transform:rotate(-9deg)"><img src="../food3d/beans.png"></div></div>
+  <div class="abs glowP" style="left:40px;top:960px;width:200px;height:200px"><div class="stk" style="width:100%;height:100%;transform:rotate(7deg)"><img src="../food3d/oats.png"></div></div>
+</div>
+<script>window.ready = Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]);</script>
+</body>
+</html>
