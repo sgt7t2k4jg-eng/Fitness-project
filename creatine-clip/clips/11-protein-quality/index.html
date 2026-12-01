@@ -9,14 +9,14 @@
   @font-face { font-family: Plex; font-weight: 700; src: url(../../fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2) format('woff2'); }
   @font-face { font-family: Plex; font-weight: 500; src: url(../../fonts/ibm-plex-sans-arabic-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-024F, U+2000-22FF; }
   @font-face { font-family: Plex; font-weight: 700; src: url(../../fonts/ibm-plex-sans-arabic-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-024F, U+2000-22FF; }
-  :root { --gold: #f5c542; --gold2: #d39b1c; --ink: #0a0a0b; --card: #151518; --line: rgba(255,255,255,.1); }
+  :root { --gold: #f0873a; --gold2: #d39b1c; --ink: #0a0a0b; --card: #151518; --line: rgba(255,255,255,.1); }
   #stage { font-family: Plex, sans-serif; font-weight: 700; background: #0a0a0b; }
   #grid { opacity: .2; }
-  .goldtxt { background: linear-gradient(180deg, #ffe9a6 0%, #f5c542 45%, #c58a12 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .goldtxt { background: linear-gradient(180deg, #ffd2ae 0%, #f0873a 45%, #c2601c 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .lat { direction: ltr; unicode-bidi: isolate; }
-  #glow { left: -200px; top: -300px; width: 1480px; height: 1400px; background: radial-gradient(closest-side, rgba(245,197,66,.16), transparent 70%); }
-  #sweep { left: -600px; top: 0; width: 500px; height: 1920px; background: linear-gradient(90deg, transparent, rgba(255,233,166,.06), transparent); transform: skewX(-18deg); }
-  .dust { width: 6px; height: 6px; border-radius: 50%; background: #f5c542; box-shadow: 0 0 12px #f5c542; }
+  #glow { left: -200px; top: -300px; width: 1480px; height: 1400px; background: radial-gradient(closest-side, rgba(240,135,58,.16), transparent 70%); }
+  #sweep { left: -600px; top: 0; width: 500px; height: 1920px; background: linear-gradient(90deg, transparent, rgba(255,200,160,.06), transparent); transform: skewX(-18deg); }
+  .dust { width: 6px; height: 6px; border-radius: 50%; background: #f0873a; box-shadow: 0 0 12px #f0873a; }
   #caption { font-family: Plex, sans-serif; font-weight: 700; font-size: 100px; top: 1230px; }
   #caption span { text-shadow: 0 6px 0 rgba(0,0,0,.65), 0 0 30px rgba(0,0,0,.85); }
   #capbg { left: 0; top: 1150px; width: 1080px; height: 520px; background: linear-gradient(180deg, transparent, rgba(0,0,0,.65) 35%, rgba(0,0,0,.65) 70%, transparent); }
@@ -25,14 +25,14 @@
   .card { background: var(--card); border: 2px solid var(--line); border-radius: 48px; box-shadow: 0 30px 60px rgba(0,0,0,.5); }
   .glass { background: rgba(255,255,255,.04); border: 2px solid rgba(255,255,255,.12); border-radius: 40px; backdrop-filter: blur(8px); }
   .chip { height: 92px; padding: 0 40px 6px; border-radius: 46px; font-size: 50px; line-height: 86px; white-space: nowrap; display: inline-block; }
-  .chip.g { background: linear-gradient(180deg, #ffe08a, #e3a92f); color: var(--ink); box-shadow: 0 10px 30px rgba(245,197,66,.3); }
+  .chip.g { background: linear-gradient(180deg, #ff9f5a, #e07428); color: var(--ink); box-shadow: 0 10px 30px rgba(240,135,58,.3); }
   .chip.w { background: #fff; color: var(--ink); }
   .chip.o { border: 4px solid var(--gold); color: var(--gold); line-height: 78px; }
   .chip.d { background: #222227; color: #fff; }
   .ico { display: flex; align-items: center; justify-content: center; }
   .ico img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 22px 22px rgba(0,0,0,.55)); }
-  .disc { border-radius: 50%; background: radial-gradient(circle at 50% 40%, rgba(245,197,66,.35), rgba(245,197,66,.05) 60%, transparent 70%); }
-  .h-num { font-size: 300px; line-height: 1; direction: ltr; -webkit-text-stroke: 4px rgba(245,197,66,.55); color: transparent; }
+  .disc { border-radius: 50%; background: radial-gradient(circle at 50% 40%, rgba(240,135,58,.35), rgba(240,135,58,.05) 60%, transparent 70%); }
+  .h-num { font-size: 300px; line-height: 1; direction: ltr; -webkit-text-stroke: 4px rgba(240,135,58,.55); color: transparent; }
   .title { font-size: 84px; line-height: 1.2; text-align: center; white-space: nowrap; }
   .kbig { font-size: 220px; line-height: 1; direction: ltr; text-align: center; letter-spacing: -4px; white-space: nowrap; }
   .unit { font-size: 64px; color: rgba(255,255,255,.75); }
@@ -50,7 +50,7 @@
   .nl .axis { position: absolute; left: 0; right: 0; top: 70px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.18); }
   .nl .tk { position: absolute; top: 56px; width: 4px; height: 36px; background: rgba(255,255,255,.35); border-radius: 2px; }
   .nl .lb { position: absolute; top: 108px; font-size: 40px; color: rgba(255,255,255,.55); transform: translateX(-50%); direction: ltr; }
-  .nl .seg { position: absolute; top: 58px; height: 32px; border-radius: 16px; background: linear-gradient(90deg, #ffe08a, #e3a92f); box-shadow: 0 0 30px rgba(245,197,66,.5); }
+  .nl .seg { position: absolute; top: 58px; height: 32px; border-radius: 16px; background: linear-gradient(90deg, #ff9f5a, #e07428); box-shadow: 0 0 30px rgba(240,135,58,.5); }
   .nl .mk { position: absolute; top: 20px; width: 20px; height: 108px; border-radius: 10px; background: #fff; transform: translateX(-50%); box-shadow: 0 0 20px rgba(255,255,255,.5); }
 
   /* stack (bulk) */
@@ -64,7 +64,7 @@
   .bud .cap b { color: #fff; }
   .bud .lg { position: absolute; left: 0; top: -6px; display: flex; gap: 26px; font-size: 34px; direction: rtl; color: rgba(255,255,255,.7); }
   .bud .lg i { display: inline-block; width: 26px; height: 26px; border-radius: 8px; margin-left: 10px; vertical-align: -3px; }
-  .cP { background: #f5c542; } .cF { background: #fff; } .cC { background: repeating-linear-gradient(45deg, #b07c12 0 14px, #8a5f0c 14px 28px); }
+  .cP { background: #f0873a; } .cF { background: #fff; } .cC { background: repeating-linear-gradient(45deg, #b07c12 0 14px, #8a5f0c 14px 28px); }
 
   .tile { width: 300px; height: 380px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
   .tile .im { width: 150px; height: 150px; }
@@ -79,7 +79,24 @@
   .step { display: flex; align-items: center; gap: 22px; }
   .step .n { width: 96px; height: 96px; border-radius: 50%; background: var(--gold); color: var(--ink); font-size: 56px; display: flex; align-items: center; justify-content: center; padding-bottom: 6px; direction: ltr; }
   .step .t { font-size: 64px; }
-  .arrow { width: 8px; background: linear-gradient(180deg, rgba(245,197,66,0), #f5c542); border-radius: 4px; transform-origin: 50% 0; }
+  .arrow { width: 8px; background: linear-gradient(180deg, rgba(240,135,58,0), #f0873a); border-radius: 4px; transform-origin: 50% 0; }
+
+  /* ---- saved "card post" design: dark card, orange accent, Cairo ---- */
+  #stage { font-family: Cairo, sans-serif; font-weight: 900; background: radial-gradient(900px 520px at 50% 0%, rgba(240,135,58,.22), transparent 70%), #131317; }
+  #grid, #sweep, #dusts { display: none; }
+  #glow { display: none; }
+  #caption { font-family: Cairo, sans-serif; font-weight: 900; }
+  #capbg { display: none; }
+  #frame { left: 40px; top: 150px; width: 1000px; height: 1000px; border-radius: 56px; background: #1e1e24; }
+  #who { right: 52px; top: 40px; display: flex; align-items: center; gap: 20px; direction: ltr; }
+  #who span { font-size: 40px; color: #fff; padding-bottom: 6px; }
+  #who img { width: 84px; height: 84px; border-radius: 50%; border: 4px solid rgba(255,255,255,.15); object-fit: cover; }
+  .goldtxt { background: none; -webkit-background-clip: initial; background-clip: initial; color: #f0873a; }
+  .card { background: #2b2b33; border: none; box-shadow: none; }
+  .chip.g { background: #f0873a; color: #131317; box-shadow: none; }
+  .chip.w { background: #2b2b33; color: #fff; }
+  .chip.d { background: #2b2b33; color: rgba(255,255,255,.85); }
+  .title { color: #fff; }
 </style>
 </head>
 <body>
@@ -92,6 +109,8 @@
   <div id="glow" class="abs"></div>
   <div id="sweep" class="abs"></div>
   <div id="dusts"></div>
+  <div id="frame" class="abs"></div>
+  <div id="who" class="abs"><span>yassinerahou3</span><img src="../../thumbnails/photos/avatar.png" onerror="this.style.display='none'"></div>
   <div id="scenes"></div>
   <div id="capbg" class="abs"></div>
   <div id="caption" class="abs"></div>
@@ -104,7 +123,7 @@
 const { cues: C, DURATION } = TL;
 const { prog, lerp, easeOut, easeInOut, back, popScale, sticker, rnd, clamp } = KIT;
 const { el } = UI;
-const updateCaptions = KIT.captions(document.getElementById('caption'), TL, { hi: '#f5c542' });
+const updateCaptions = KIT.captions(document.getElementById('caption'), TL, { hi: '#f0873a' });
 const easeIn = (p) => p * p * p;
 const ICON = (n) => `<img src="../../food3d/${n}.png">`;
 const A = (parent, cls, html = '', style = {}) => el(parent, 'abs ' + cls, html, style);
@@ -139,7 +158,7 @@ function equation(parent, top, parts, e, cls = '') {
       s.style.transform = `translateY(${((1 - easeOut(prog(t, at, 0.25))) * 30).toFixed(1)}px) scale(${(i === 4 ? lerp(1.5, 1, easeOut(prog(t, at, 0.3))) : 1).toFixed(3)})`;
     });
     if (!isNaN(resVal)) resEl.textContent = t < e[4] ? '0' : (prog(t, e[4], 0.45) >= 1 ? res : Math.round(lerp(0, resVal, easeOut(prog(t, e[4], 0.45)))));
-    resEl.style.textShadow = t >= e[4] ? `0 0 ${(30 * (1 - prog(t, e[4], 0.8)) + 10).toFixed(1)}px rgba(245,197,66,.6)` : '';
+    resEl.style.textShadow = t >= e[4] ? `0 0 ${(30 * (1 - prog(t, e[4], 0.8)) + 10).toFixed(1)}px rgba(240,135,58,.6)` : '';
   };
 }
 
@@ -174,7 +193,7 @@ function drawScenes(t) {
 
 // glossy bead (amino acid) as an SVG string, centred at (x, y)
 const BEAD_DEFS = `<defs>
-  <radialGradient id="bGold" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff6cf"/><stop offset=".35" stop-color="#f5c542"/><stop offset="1" stop-color="#8c5c06"/></radialGradient>
+  <radialGradient id="bGold" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffe0c4"/><stop offset=".35" stop-color="#f0873a"/><stop offset="1" stop-color="#8a3f0c"/></radialGradient>
   <radialGradient id="bGrey" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#b9bcc4"/><stop offset="1" stop-color="#4a4d55"/></radialGradient>
   <radialGradient id="bAmber" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffe9c4"/><stop offset=".4" stop-color="#e8a24a"/><stop offset="1" stop-color="#7a4510"/></radialGradient>
   <radialGradient id="bCream" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#efe3c2"/><stop offset="1" stop-color="#8f7f58"/></radialGradient></defs>`;
@@ -190,10 +209,10 @@ const card = (r, icon, cx, cy, s) => B(r, 'card ico', `<div style="width:72%;hei
 // ================= 1. protein -> digestion -> amino acids =================
 scene(0, C.s2, 'zoom', (r) => {
   const meat = card(r, 'meat', 330, 230, 250), beans = card(r, 'beans', 750, 230, 250);
-  const plus = B(r, 'lat', '+', 540, 230, 80, 100, { fontSize: '90px', color: '#f5c542', textAlign: 'center', lineHeight: '100px' });
-  const ring = B(r, '', `<svg viewBox="0 0 260 260" width="260" height="260"><circle cx="130" cy="130" r="110" fill="rgba(245,197,66,.08)" stroke="#f5c542" stroke-width="8"/>
-    <g class="sp"><circle cx="130" cy="130" r="76" fill="none" stroke="rgba(245,197,66,.5)" stroke-width="6" stroke-dasharray="26 18"/>
-    ${[0, 120, 240].map((a) => `<path d="M130 60 l22 20 l-22 -7 l-22 7 z" fill="#f5c542" transform="rotate(${a} 130 130)"/>`).join('')}</g></svg>`, 540, 520, 260, 260);
+  const plus = B(r, 'lat', '+', 540, 230, 80, 100, { fontSize: '90px', color: '#f0873a', textAlign: 'center', lineHeight: '100px' });
+  const ring = B(r, '', `<svg viewBox="0 0 260 260" width="260" height="260"><circle cx="130" cy="130" r="110" fill="rgba(240,135,58,.08)" stroke="#f0873a" stroke-width="8"/>
+    <g class="sp"><circle cx="130" cy="130" r="76" fill="none" stroke="rgba(240,135,58,.5)" stroke-width="6" stroke-dasharray="26 18"/>
+    ${[0, 120, 240].map((a) => `<path d="M130 60 l22 20 l-22 -7 l-22 7 z" fill="#f0873a" transform="rotate(${a} 130 130)"/>`).join('')}</g></svg>`, 540, 520, 260, 260);
   const sp = ring.querySelector('.sp'); sp.style.transformOrigin = '130px 130px';
   // a chain of 11 beads that breaks apart
   const N = 11, chainPos = Array.from({ length: N }, (_, i) => [130 + i * 82, 790 + Math.sin(i * 0.9) * 34]);
@@ -208,7 +227,7 @@ scene(0, C.s2, 'zoom', (r) => {
     if (t >= C.digest) { [meat, beans].forEach((d, i) => { d.style.transform += ` translate(${((i ? -210 : 210) * fall).toFixed(1)}px, ${(290 * fall).toFixed(1)}px) scale(${(1 - fall * 0.9).toFixed(3)})`; d.style.opacity = (1 - fall).toFixed(3); }); plus.style.opacity = 1 - fall; }
     sticker(ring, popScale(t, C.digest - 0.2));
     sp.style.transform = `rotate(${(t * 220).toFixed(1)}deg)`;
-    ring.style.filter = t >= C.digest ? `drop-shadow(0 0 ${(16 + 10 * Math.sin(t * 8)).toFixed(1)}px rgba(245,197,66,.7))` : '';
+    ring.style.filter = t >= C.digest ? `drop-shadow(0 0 ${(16 + 10 * Math.sin(t * 8)).toFixed(1)}px rgba(240,135,58,.7))` : '';
     // chain appears out of the ring, then splits
     const ch = easeOut(prog(t, C.digest + 0.4, 0.6));
     const sp2 = easeInOut(prog(t, C.split, 0.8));
@@ -224,7 +243,7 @@ scene(0, C.s2, 'zoom', (r) => {
 
 // ================= 2. 20 amino acids, 9 essential =================
 scene(C.s2, C.s3, 'swipe', (r) => {
-  const num = B(r, 'kbig goldtxt', '20', 540, 200, 600, 230, { fontSize: '200px' });
+  const num = B(r, 'kbig goldtxt', '20', 540, 255, 600, 170, { fontSize: '160px' });
   const pos = Array.from({ length: 20 }, (_, i) => [540 + ((i % 5) - 2) * 150, 400 + Math.floor(i / 5) * 140]);
   const ESS = [0, 2, 4, 6, 8, 11, 13, 16, 18]; // 9 essential, spread over the grid
   const greys = pos.map(() => bead(r, 50, 'bGrey'));
@@ -233,12 +252,12 @@ scene(C.s2, C.s3, 'swipe', (r) => {
   const body = card(r, 'biceps', 450, 990, 170);
   const no = B(r, 'ico', ICON('cross'), 510, 930, 90, 90);
   const plate = card(r, 'plate', 820, 990, 170);
-  const arr = B(r, 'lat', '←', 660, 990, 120, 110, { fontSize: '96px', color: '#f5c542', textAlign: 'center', lineHeight: '110px' });
+  const arr = B(r, 'lat', '←', 660, 990, 120, 110, { fontSize: '96px', color: '#f0873a', textAlign: 'center', lineHeight: '110px' });
   return (t) => {
     sticker(num, popScale(t, C.n20));
     pos.forEach(([x, y], i) => { const a = C.n20 + i * 0.035; const isE = ESS.includes(i); at(greys[i], x, y, t < a ? 0 : Math.min(1, back(prog(t, a, 0.3))) * (isE ? 1 - easeOut(prog(t, C.n9 + ESS.indexOf(i) * 0.05, 0.3)) : 1)); });
     ESS.forEach((i, k) => { const [x, y] = pos[i]; const a = C.n9 + k * 0.05; const g = 1 + 0.08 * Math.sin((t - a) * 6) * (t > C.ess ? 1 : 0); at(golds[k], x, y, t < a ? 0 : Math.min(1, back(prog(t, a, 0.35))) * g);
-      golds[k].style.filter = t >= C.ess ? 'drop-shadow(0 0 18px rgba(245,197,66,.8))' : 'drop-shadow(0 10px 10px rgba(0,0,0,.6))'; });
+      golds[k].style.filter = t >= C.ess ? 'drop-shadow(0 0 18px rgba(240,135,58,.8))' : 'drop-shadow(0 10px 10px rgba(0,0,0,.6))'; });
     pop(n9, t, C.n9, -4);
     sticker(body, popScale(t, C.noMake - 0.3), 0);
     const j = glitch(no, t, C.noMake); sticker(no, popScale(t, C.noMake), 8, `translateX(${j.toFixed(1)}px)`);
@@ -249,8 +268,8 @@ scene(C.s2, C.s3, 'swipe', (r) => {
 // ================= 3. ANIMAL PROTEIN title =================
 scene(C.s3, C.s4, 'punch', (r) => {
   const ar = B(r, 'title', 'البروتين الحيواني', 540, 420, 1080, 130, { fontSize: '110px' });
-  const en = B(r, 'goldtxt lat', 'ANIMAL PROTEIN', 540, 600, 1080, 150, { fontSize: '120px', textAlign: 'center', letterSpacing: '4px' });
-  const line = B(r, '', '', 540, 720, 300, 10, { borderRadius: '5px', background: '#f5c542', boxShadow: '0 0 20px rgba(245,197,66,.6)' });
+  const en = B(r, 'goldtxt lat', 'ANIMAL PROTEIN', 540, 600, 1080, 150, { fontSize: '92px', textAlign: 'center', letterSpacing: '4px' });
+  const line = B(r, '', '', 540, 720, 300, 10, { borderRadius: '5px', background: '#f0873a', boxShadow: '0 0 20px rgba(240,135,58,.6)' });
   return (t) => {
     rise(ar, t, C.hTag, 60);
     const j = glitch(en, t, C.hEn); sticker(en, popScale(t, C.hEn), 0, `translateX(${j.toFixed(1)}px)`);
@@ -269,7 +288,7 @@ scene(C.s4, C.s5, 'swipe', (r) => {
 // ================= 5. all 9 essential + quality + easy digestion =================
 scene(C.s5, C.s6, 'zoom', (r) => {
   const R = 220, cx = 540, cy = 470;
-  const ringBg = B(r, '', `<svg viewBox="0 0 560 560" width="560" height="560"><circle cx="280" cy="280" r="${R + 60}" fill="rgba(245,197,66,.05)" stroke="rgba(245,197,66,.25)" stroke-width="4"/></svg>`, cx, cy, 560, 560);
+  const ringBg = B(r, '', `<svg viewBox="0 0 560 560" width="560" height="560"><circle cx="280" cy="280" r="${R + 60}" fill="rgba(240,135,58,.05)" stroke="rgba(240,135,58,.25)" stroke-width="4"/></svg>`, cx, cy, 560, 560);
   const golds = Array.from({ length: 9 }, () => bead(r, 54, 'bGold'));
   const chk = B(r, 'ico', ICON('check'), cx, cy, 190, 190);
   const q = B(r, 'chip g', 'جودة عالية', 300, 900, 380, 92, { textAlign: 'center', padding: '0' });
@@ -278,7 +297,7 @@ scene(C.s5, C.s6, 'zoom', (r) => {
     rise(ringBg, t, C.s5 + 0.1, 30);
     golds.forEach((g, i) => { const a = C.all9 + i * 0.07, ang = -Math.PI / 2 + (i / 9) * Math.PI * 2;
       at(g, cx + Math.cos(ang) * R, cy + Math.sin(ang) * R, t < a ? 0 : Math.min(1, back(prog(t, a, 0.3))));
-      g.style.filter = t >= C.full ? 'drop-shadow(0 0 18px rgba(245,197,66,.85))' : 'drop-shadow(0 10px 10px rgba(0,0,0,.6))'; });
+      g.style.filter = t >= C.full ? 'drop-shadow(0 0 18px rgba(240,135,58,.85))' : 'drop-shadow(0 10px 10px rgba(0,0,0,.6))'; });
     sticker(chk, popScale(t, C.full), 0);
     pop(q, t, C.quality, -3); pop(e, t, C.easy, 3);
   };
@@ -288,12 +307,12 @@ scene(C.s5, C.s6, 'zoom', (r) => {
 scene(C.s6, C.s7, 'swipe', (r) => {
   const others = Array.from({ length: 8 }, (_, i) => bead(r, 36, FILLS[(i + 1) % 4]));
   const leu = bead(r, 120, 'bGold');
-  const rays = B(r, '', `<svg viewBox="-300 -300 600 600" width="600" height="600">${Array.from({ length: 16 }, (_, i) => `<rect x="-6" y="-290" width="12" height="90" rx="6" fill="rgba(245,197,66,.5)" transform="rotate(${i * 22.5})"/>`).join('')}</svg>`, 540, 520, 600, 600);
+  const rays = B(r, '', `<svg viewBox="-300 -300 600 600" width="600" height="600">${Array.from({ length: 16 }, (_, i) => `<rect x="-6" y="-290" width="12" height="90" rx="6" fill="rgba(240,135,58,.5)" transform="rotate(${i * 22.5})"/>`).join('')}</svg>`, 540, 520, 600, 600);
   const name = B(r, 'goldtxt lat', 'LEUCINE', 540, 900, 1080, 150, { fontSize: '140px', textAlign: 'center', letterSpacing: '6px' });
   return (t) => {
     others.forEach((o, i) => { const ang = (i / 8) * Math.PI * 2 + t * 0.4; at(o, 540 + Math.cos(ang) * 330, 520 + Math.sin(ang) * 260, popScale(t, C.rich + i * 0.04) * (1 - 0.4 * prog(t, C.leu, 0.4))); o.style.opacity = (1 - 0.6 * prog(t, C.leu, 0.4)).toFixed(3); });
     at(leu, 540, 520, popScale(t, C.leu) * (1 + 0.05 * Math.sin(t * 4)));
-    leu.style.filter = 'drop-shadow(0 0 30px rgba(245,197,66,.75))';
+    leu.style.filter = 'drop-shadow(0 0 30px rgba(240,135,58,.75))';
     rays.style.opacity = t >= C.leu ? 1 : 0; rays.style.transform = `rotate(${(t * 20).toFixed(1)}deg) scale(${easeOut(prog(t, C.leu, 0.5)).toFixed(3)})`;
     const j = glitch(name, t, C.leu); sticker(name, popScale(t, C.leu + 0.1), 0, `translateX(${j.toFixed(1)}px)`);
   };
@@ -302,15 +321,15 @@ scene(C.s6, C.s7, 'swipe', (r) => {
 // ================= 7. leucine switches on muscle protein synthesis =================
 scene(C.s7, C.s8, 'swipe', (r) => {
   const leu = bead(r, 70, 'bGold');
-  const path = A(r, '', `<svg width="1080" height="1160"><path class="pp" d="M230 560 C 380 420, 560 700, 720 520" fill="none" stroke="#f5c542" stroke-width="10" stroke-linecap="round" stroke-dasharray="8 22"/></svg>`, { left: '0', top: '0' });
+  const path = A(r, '', `<svg width="1080" height="1160"><path class="pp" d="M230 560 C 380 420, 560 700, 720 520" fill="none" stroke="#f0873a" stroke-width="10" stroke-linecap="round" stroke-dasharray="8 22"/></svg>`, { left: '0', top: '0' });
   const pp = path.querySelector('.pp');
   const arm = B(r, 'ico', ICON('biceps'), 800, 500, 330, 330);
   const bricks = [[700, 300], [900, 300], [800, 230]].map(([x, y]) => B(r, 'ico', ICON('brick'), x, y, 120, 120));
-  const up = B(r, 'lat', '▲', 960, 640, 100, 100, { fontSize: '80px', color: '#f5c542', textAlign: 'center' });
+  const up = B(r, 'lat', '▲', 960, 640, 100, 100, { fontSize: '80px', color: '#f0873a', textAlign: 'center' });
   const mps = B(r, 'chip g lat', 'MUSCLE PROTEIN SYNTHESIS', 540, 900, 900, 92, { textAlign: 'center', padding: '0', fontSize: '46px' });
   return (t) => {
     at(leu, 230, 560, popScale(t, C.leuRole));
-    leu.style.filter = 'drop-shadow(0 0 22px rgba(245,197,66,.8))';
+    leu.style.filter = 'drop-shadow(0 0 22px rgba(240,135,58,.8))';
     pp.style.strokeDashoffset = (-t * 120).toFixed(1); path.style.opacity = easeOut(prog(t, C.spark, 0.4));
     const g = easeOut(prog(t, C.muscle, 0.6));
     sticker(arm, popScale(t, C.spark + 0.2) * (1 + 0.15 * g), -6);
@@ -324,17 +343,17 @@ scene(C.s7, C.s8, 'swipe', (r) => {
 scene(C.s8, C.s9, 'up', (r) => {
   // brand-free whey tub
   const tub = B(r, '', `<svg viewBox="0 0 300 380" width="300" height="380"><defs><linearGradient id="tb" x1="0" x2="1"><stop offset="0" stop-color="#16161a"/><stop offset=".45" stop-color="#2e2e35"/><stop offset="1" stop-color="#101013"/></linearGradient>
-      <linearGradient id="tl" x1="0" x2="1"><stop offset="0" stop-color="#b8820f"/><stop offset=".5" stop-color="#ffe08a"/><stop offset="1" stop-color="#b8820f"/></linearGradient></defs>
+      <linearGradient id="tl" x1="0" x2="1"><stop offset="0" stop-color="#b5561a"/><stop offset=".5" stop-color="#ff9f5a"/><stop offset="1" stop-color="#b5561a"/></linearGradient></defs>
     <rect x="40" y="20" width="220" height="56" rx="14" fill="url(#tl)"/><rect x="28" y="70" width="244" height="290" rx="36" fill="url(#tb)" stroke="rgba(255,255,255,.12)" stroke-width="3"/>
-    <rect x="28" y="160" width="244" height="110" fill="rgba(245,197,66,.9)"/>
-    <text x="150" y="232" text-anchor="middle" font-family="Plex, sans-serif" font-weight="700" font-size="58" fill="#0a0a0b">WHEY</text></svg>`, 300, 400, 300, 380);
+    <rect x="28" y="160" width="244" height="110" fill="rgba(240,135,58,.9)"/>
+    <text x="150" y="232" text-anchor="middle" font-family="Cairo, sans-serif" font-weight="900" font-size="58" fill="#0a0a0b">WHEY</text></svg>`, 300, 400, 300, 380);
   const milk = card(r, 'milk', 820, 280, 220);
   const L = [['من مصل الحليب', C.milk, 'milk'], ['غنية بالليوسين', C.leu2, null], ['سريعة فالهضم', C.fast, 'rocket']];
   const rows = L.map(([tx, a, ic], i) => ({ d: B(r, 'card', `<div class="ico" style="position:absolute;right:20px;top:14px;width:90px;height:90px">${ic ? ICON(ic) : beadSvg(36, 'bGold')}</div><div style="position:absolute;right:130px;top:24px;font-size:50px;white-space:nowrap">${tx}</div>`, 700, 560 + i * 150, 560, 120, { borderRadius: '34px' }), a }));
-  const plus = [0, 1].map((i) => B(r, 'lat', '+', 400, 635 + i * 150, 60, 60, { fontSize: '56px', color: '#f5c542', textAlign: 'center', lineHeight: '60px' }));
+  const plus = [0, 1].map((i) => B(r, 'lat', '+', 400, 635 + i * 150, 60, 60, { fontSize: '56px', color: '#f0873a', textAlign: 'center', lineHeight: '60px' }));
   return (t) => {
     const p = back(prog(t, C.whey, 0.5)); tub.style.opacity = t >= C.whey ? 1 : 0; tub.style.transform = `translateY(${((1 - Math.min(1, p)) * 300).toFixed(1)}px) rotate(${(Math.sin(t * 1.5) * 2).toFixed(2)}deg)`;
-    tub.style.filter = t >= C.demand ? 'drop-shadow(0 0 30px rgba(245,197,66,.4))' : '';
+    tub.style.filter = t >= C.demand ? 'drop-shadow(0 0 30px rgba(240,135,58,.4))' : '';
     sticker(milk, popScale(t, C.first), 6);
     rows.forEach(({ d, a }) => { const q = easeOut(prog(t, a, 0.4)); d.style.opacity = q; d.style.transform = `translateX(${((1 - q) * -200).toFixed(1)}px)`; });
     pop(plus[0], t, C.leu2 - 0.1); pop(plus[1], t, C.fast - 0.1);
@@ -343,10 +362,10 @@ scene(C.s8, C.s9, 'up', (r) => {
 
 // ================= 9. plant protein: fewer amino acids, heavier digestion =================
 scene(C.s9, DURATION + 5, 'swipe', (r) => {
-  const ttl = B(r, 'title', 'البروتين النباتي', 540, 170, 1080, 120, { fontSize: '96px' });
-  const P = [['beans', C.lentil], ['beans', C.chick], ['oats', C.oat]].map(([ic, a], i) => ({ d: card(r, ic, 540 + (1 - i) * 260, 360, 210), a }));
+  const ttl = B(r, 'title', 'البروتين النباتي', 540, 215, 1080, 110, { fontSize: '84px' });
+  const P = [['beans', C.lentil], ['beans', C.chick], ['oats', C.oat]].map(([ic, a], i) => ({ d: card(r, ic, 540 + (1 - i) * 260, 385, 200), a }));
   // comparison bars (qualitative): animal full, plant lower
-  const bars = A(r, '', `<div style="position:absolute;right:0;top:0;font-size:44px">حيواني</div><div style="position:absolute;left:0;right:200px;top:6px;height:56px;border-radius:28px;background:rgba(255,255,255,.08);overflow:hidden;direction:ltr"><i class="ba" style="position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#ffe08a,#e3a92f)"></i></div>
+  const bars = A(r, '', `<div style="position:absolute;right:0;top:0;font-size:44px">حيواني</div><div style="position:absolute;left:0;right:200px;top:6px;height:56px;border-radius:28px;background:rgba(255,255,255,.08);overflow:hidden;direction:ltr"><i class="ba" style="position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#ff9f5a,#e07428)"></i></div>
     <div style="position:absolute;right:0;top:100px;font-size:44px">نباتي</div><div style="position:absolute;left:0;right:200px;top:106px;height:56px;border-radius:28px;background:rgba(255,255,255,.08);overflow:hidden;direction:ltr"><i class="bp" style="position:absolute;left:0;top:0;bottom:0;width:0;background:#8b8e96"></i></div>
     <div class="ab" style="position:absolute;left:-70px;top:-6px">${beadSvg(30, 'bGold')}</div>`, { left: '140px', top: '540px', width: '800px', height: '170px' });
   const ba = bars.querySelector('.ba'), bp = bars.querySelector('.bp');
