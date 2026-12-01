@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Protein quality v2</title>
+<style>
+  @font-face { font-family: Cairo; font-weight: 900; src: url(../../fonts/cairo-arabic-900-normal.woff2) format('woff2'); }
+  @font-face { font-family: Cairo; font-weight: 900; src: url(../../fonts/cairo-latin-900-normal.woff2) format('woff2'); unicode-range: U+0000-00FF; }
+  @font-face { font-family: Cairo; font-weight: 700; src: url(../../fonts/cairo-arabic-700-normal.woff2) format('woff2'); }
+  :root { --or: #ff7a1a; --or2: #ff4d00; --ink: #0a0a0a; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #050505; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: Cairo, sans-serif; font-weight: 900; color: #fff; background: #060606; }
+  .abs { position: absolute; }
+  /* cinematic background: drifting coloured light + grain + vignette */
+  .blob { border-radius: 50%; filter: blur(120px); opacity: .55; }
+  #grain { left: -100px; top: -100px; width: 1280px; height: 2120px; opacity: .1; mix-blend-mode: overlay; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  #vig { left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none; background: radial-gradient(1000px 1300px at 50% 42%, transparent 50%, rgba(0,0,0,.85) 100%); }
+  #flash { left: 0; top: 0; width: 1080px; height: 1920px; background: #fff; opacity: 0; pointer-events: none; }
+  #who { left: 0; width: 1080px; top: 56px; display: flex; justify-content: center; align-items: center; gap: 16px; direction: ltr; opacity: .9; }
+  #who img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255,255,255,.25); }
+  #who span { font-size: 34px; font-weight: 700; color: rgba(255,255,255,.85); padding-bottom: 4px; }
+
+  .scene { left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 540px 700px; }
+  /* die-cut sticker: thick white outline + soft shadow */
+  .stk { display: flex; align-items: center; justify-content: center; will-change: transform; }
+  .stk img, .stk svg { width: 100%; height: 100%; object-fit: contain;
+    filter: drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 22px 22px rgba(0,0,0,.6)); }
+  /* kinetic word with marker block */
+  .kw { white-space: nowrap; text-align: center; line-height: 1.25; }
+  .kw .m { position: relative; display: inline-block; padding: 4px 30px 16px; }
+  .kw .m::before { content: ''; position: absolute; inset: -2px -8px 0 -8px; background: var(--or); z-index: -1; border-radius: 18px;
+                   transform: scaleX(var(--mk, 1)) rotate(-1.5deg); transform-origin: right center; }
+  .kw .m.lat::before { transform-origin: left center; }
+  .kw.dark .m { color: var(--ink); }
+  .lat { direction: ltr; unicode-bidi: isolate; }
+  .outline { color: transparent; -webkit-text-stroke: 6px #fff; }
+  .bar { height: 70px; border-radius: 35px; background: rgba(255,255,255,.08); overflow: hidden; direction: ltr; }
+  .bar i { display: block; height: 100%; border-radius: 35px; }
+
+  /* captions: white, black outline; spoken word in an orange box */
+  #cap { left: 40px; width: 1000px; top: 1330px; height: 330px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 6px 22px; direction: rtl; }
+  #cap span { font-size: 92px; line-height: 1.3; padding: 0 18px 10px; border-radius: 22px; color: #fff; -webkit-text-stroke: 14px #000; paint-order: stroke fill; display: inline-block; white-space: nowrap; }
+  #cap span.on { background: var(--or); -webkit-text-stroke: 0; color: var(--ink); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="abs blob" id="b1" style="width:900px;height:900px;background:#ff5a00"></div>
+  <div class="abs blob" id="b2" style="width:800px;height:800px;background:#b3121b"></div>
+  <div id="cam" class="abs" style="left:0;top:0;width:1080px;height:1920px">
+    <div id="scenes"></div>
+  </div>
+  <div id="grain" class="abs"></div>
+  <div id="vig" class="abs"></div>
+  <div id="who" class="abs"><img src="../../thumbnails/photos/avatar.png" onerror="this.style.display='none'"><span>@yassinerahou3</span></div>
+  <div id="cap" class="abs"></div>
+  <div id="flash" class="abs"></div>
+</div>
+<script src="../../shared/kit.js"></script>
+<script src="../11-protein-quality/timeline.js"></script>
+<script src="timeline.js"></script>
+<script>
+const { cues: C, DURATION, words, groups, trans } = TL;
+const { prog, lerp, easeOut, easeInOut, back, clamp, rnd } = KIT;
+const $ = (id) => document.getElementById(id);
+const easeIn = (p) => p * p * p;
+const spring = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : 1 - Math.exp(-6 * p) * Math.cos(10 * p)); // overshoot + settle
+const el = (parent, cls, html = '', style = {}) => { const d = document.createElement('div'); d.className = 'abs ' + cls; d.innerHTML = html; Object.assign(d.style, style); parent.appendChild(d); return d; };
+const box = (parent, cls, html, cx, cy, w, h, style = {}) => el(parent, cls, html, { left: cx - w / 2 + 'px', top: cy - h / 2 + 'px', width: w + 'px', height: h + 'px', ...style });
+const ICON = (n) => `<img src="../../food3d/${n}">`;
+
+// ---------- building blocks ----------
+// sticker: spring pop with a wobble, then a slow float
+function sticker(parent, icon, cx, cy, size, rot = 0) {
+  const d = box(parent, 'stk', icon.startsWith('<') ? icon : ICON(icon + '.png'), cx, cy, size, size);
+  d._rot = rot; return d;
+}
+function showSticker(d, t, at, extra = '') {
+  if (t < at) { d.style.opacity = 0; return; }
+  const p = prog(t, at, 0.55), s = spring(p);
+  const wob = Math.sin((t - at) * 14) * 10 * Math.exp(-(t - at) * 5);
+  const fl = Math.sin(t * 1.6 + d._rot) * 8 * prog(t, at + 0.5, 0.5);
+  d.style.opacity = Math.min(1, p * 4);
+  d.style.transform = `${extra} translateY(${fl.toFixed(1)}px) rotate(${(d._rot + wob).toFixed(2)}deg) scale(${s.toFixed(4)})`;
+}
+// kinetic word: slams from 2.6x with blur, marker sweeps in behind
+function kword(parent, html, cx, cy, size, w = 1080, cls = '') {
+  const d = box(parent, 'kw ' + cls, html, cx, cy, w, size * 1.3, { fontSize: size + 'px' }); return d;
+}
+function slam(d, t, at, dur = 0.32) {
+  if (t < at) { d.style.opacity = 0; return; }
+  const p = easeOut(prog(t, at, dur));
+  d.style.opacity = Math.min(1, prog(t, at, 0.08) * 1.2);
+  d.style.transform = `scale(${lerp(2.6, 1, p).toFixed(4)})`;
+  d.style.filter = p < 1 ? `blur(${((1 - p) * 18).toFixed(1)}px)` : '';
+  d.querySelectorAll('.m').forEach((m) => m.style.setProperty('--mk', easeOut(prog(t, at + 0.12, 0.3)).toFixed(3)));
+}
+// glossy bead (amino acid)
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute"><defs>${['or', 'wh', 'rd'].map((fill) => `<radialGradient id="g${fill}" cx=".35" cy=".3" r=".75">${{
+  or: '<stop offset="0" stop-color="#ffe0c4"/><stop offset=".4" stop-color="#ff7a1a"/><stop offset="1" stop-color="#7a2a00"/>',
+  wh: '<stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c9ccd3"/><stop offset="1" stop-color="#4a4d55"/>',
+  rd: '<stop offset="0" stop-color="#ffc4c4"/><stop offset=".4" stop-color="#e5303a"/><stop offset="1" stop-color="#5c0a0f"/>' }[fill]}</radialGradient>`).join('')}</defs></svg>`);
+const BEAD = (fill) => `<svg viewBox="-60 -60 120 120"><circle r="54" fill="url(#g${fill})"/><ellipse cx="-17" cy="-21" rx="17" ry="11" fill="rgba(255,255,255,.55)"/></svg>`;
+const bead = (parent, r, fill) => { const d = el(parent, '', BEAD(fill), { left: -r + 'px', top: -r + 'px', width: 2 * r + 'px', height: 2 * r + 'px', filter: 'drop-shadow(0 12px 14px rgba(0,0,0,.6))' }); return d; };
+const place = (d, x, y, s = 1, rot = 0) => { d.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${Math.max(0, s).toFixed(4)}) rotate(${rot}deg)`; d.style.opacity = s > 0.01 ? 1 : 0; };
+
+// ---------- camera shake on impacts ----------
+const SHAKES = [[0.45, 14], [C.split, 16], [C.tag, 12], [C.n20, 18], [C.n9, 22], [C.noMake, 10], [C.s3, 26], [C.hEn, 16], [C.full, 14], [C.leu, 26], [C.mps, 18], [C.whey + 0.1, 12], [C.heavy, 10]];
+function shake(t) {
+  let x = 0, y = 0, rr = 0;
+  SHAKES.forEach(([at, a]) => { const p = (t - at) / 0.4; if (p > 0 && p < 1) { const k = a * (1 - p) ** 2; x += Math.sin(t * 93 + at) * k; y += Math.cos(t * 71 + at) * k; rr += Math.sin(t * 50) * k * 0.05; } });
+  $('cam').style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rr.toFixed(3)}deg)`;
+}
+
+// ---------- scenes with transitions ----------
+const SC = [];
+function scene(from, to, build) { const r = el($('scenes'), 'scene'); SC.push({ r, from, to, draw: build(r) }); }
+const nextTrans = (to) => Object.entries(trans).find(([k]) => Math.abs(C[k] - to) < 1e-6)?.[1];
+function drawScenes(t) {
+  let flash = Math.max(0, 1 - Math.abs(t - 0.45) / 0.18) * (t > 0.45 ? 1 : 0.6);
+  SC.forEach((s) => {
+    const inT = Object.entries(trans).find(([k]) => Math.abs(C[k] - s.from) < 1e-6)?.[1];
+    const outT = nextTrans(s.to);
+    const pad = outT === 'flash' ? 0 : 0.3;
+    const on = t >= s.from - 0.02 && t < s.to + pad;
+    s.r.style.display = on ? 'block' : 'none';
+    if (!on) return;
+    let tx = 0, sc = 1, op = 1, blur = 0, clip = '';
+    const pin = prog(t, s.from, 0.32);
+    if (inT === 'whip') { tx = (1 - easeOut(pin)) * 1080; blur = (1 - easeOut(pin)) * 40; }
+    if (inT === 'zoom') { sc = lerp(0.35, 1, easeOut(pin)); blur = (1 - easeOut(pin)) * 24; op = Math.min(1, pin * 3); }
+    if (inT === 'split') { const q = easeInOut(prog(t, s.from, 0.38)); clip = `inset(${((1 - q) * 50).toFixed(2)}% 0 ${((1 - q) * 50).toFixed(2)}% 0)`; }
+    if (inT === 'flash') { sc = lerp(1.15, 1, easeOut(prog(t, s.from, 0.5))); }
+    if (s.from === 0) { sc = lerp(1.25, 1, easeOut(prog(t, 0.45, 0.6))); op = t < 0.45 ? 0 : 1; }
+    if (t >= s.to) {
+      const po = prog(t, s.to, 0.3);
+      if (outT === 'whip') { tx += -easeIn(po) * 1080; blur += easeIn(po) * 40; }
+      if (outT === 'zoom') { sc *= lerp(1, 3.2, easeIn(po)); blur += easeIn(po) * 30; op *= 1 - po; }
+      if (outT === 'split') { sc *= lerp(1, 0.9, po); op *= 1 - po * 0.7; }
+    }
+    if (inT === 'flash' && t >= s.from) flash = Math.max(flash, 1 - prog(t, s.from, 0.28));
+    // slow camera push inside each scene
+    sc *= 1 + 0.04 * prog(t, s.from, s.to - s.from);
+    s.r.style.opacity = op.toFixed(3);
+    s.r.style.transform = `translateX(${tx.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+    s.r.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : '';
+    s.r.style.clipPath = clip;
+    s.draw(t);
+  });
+  $('flash').style.opacity = flash.toFixed(3);
+}
+
+// ================= 1. digestion -> amino acids =================
+scene(0, C.s2, (r) => {
+  const meat = sticker(r, 'meat', 300, 380, 300, -10), beans = sticker(r, 'beans', 780, 380, 300, 10);
+  const vortex = box(r, '', `<svg viewBox="-200 -200 400 400" width="400" height="400">${Array.from({ length: 3 }, (_, k) => `<circle r="${150 - k * 40}" fill="none" stroke="rgba(255,122,26,${0.9 - k * 0.25})" stroke-width="${10 - k * 2}" stroke-dasharray="${40 - k * 8} ${26 - k * 4}"/>`).join('')}</svg>`, 540, 640, 400, 400);
+  const N = 14, dirs = Array.from({ length: N }, (_, i) => [Math.cos((i / N) * Math.PI * 2 + 0.3), Math.sin((i / N) * Math.PI * 2 + 0.3)]);
+  const beads = dirs.map((_, i) => bead(r, 40 + (i % 3) * 6, ['or', 'wh', 'rd'][i % 3]));
+  const word = kword(r, '<span class="m lat">AMINO ACIDS</span>', 540, 1080, 110, 1080, 'dark');
+  return (t) => {
+    const suck = easeIn(prog(t, C.digest, 0.55));
+    const ex = (d, side) => ` translate(${(side * -240 * suck).toFixed(1)}px, ${(260 * suck).toFixed(1)}px) scale(${(1 - suck).toFixed(3)})`;
+    showSticker(meat, t, C.animal, t >= C.digest ? ex(meat, -1) : ''); showSticker(beans, t, C.plant, t >= C.digest ? ex(beans, 1) : '');
+    const v = t >= C.digest - 0.15 ? Math.min(1, prog(t, C.digest - 0.15, 0.3)) * (1 - prog(t, C.split, 0.25)) : 0;
+    vortex.style.opacity = v; vortex.style.transform = `rotate(${(t * 420).toFixed(1)}deg) scale(${(0.6 + 0.4 * v + 0.1 * Math.sin(t * 20)).toFixed(3)})`;
+    const b = easeOut(prog(t, C.split, 0.7));
+    beads.forEach((d, i) => { const [dx, dy] = dirs[i]; const dist = 170 + (i % 4) * 70;
+      place(d, 540 + dx * dist * b, 640 + dy * dist * b * 0.9 + Math.sin(t * 2 + i) * 8 * b, t >= C.split ? Math.min(1, b * 1.5) : 0, (t * 30 + i * 40) % 360); });
+    slam(word, t, C.tag);
+  };
+});
+
+// ================= 2. 20 -> 9 =================
+scene(C.s2, C.s3, (r) => {
+  const n20 = kword(r, '<span class="outline lat">20</span>', 540, 400, 420);
+  const pos = Array.from({ length: 20 }, (_, i) => [540 + ((i % 5) - 2) * 150, 330 + Math.floor(i / 5) * 140]);
+  const ESS = [0, 2, 4, 6, 8, 11, 13, 16, 18];
+  const greys = pos.map(() => bead(r, 48, 'wh'));
+  const n9 = kword(r, '<span class="m lat">9</span>', 230, 950, 190, 400, 'dark');
+  const lab = kword(r, 'أساسية', 230, 1105, 70, 400);
+  const body = sticker(r, 'biceps', 600, 960, 200, -6), no = sticker(r, 'cross', 670, 880, 120, 10);
+  const plate = sticker(r, 'plate', 880, 1060, 190, 6);
+  return (t) => {
+    // giant outlined 20 slams, then shrinks to the back as the grid appears
+    slam(n20, t, C.n20);
+    if (t >= C.n20 + 0.35) { const q = easeInOut(prog(t, C.n20 + 0.35, 0.5)); n20.style.transform = `translateY(${(-q * 160).toFixed(1)}px) scale(${lerp(1, 0.36, q).toFixed(3)})`; n20.style.opacity = lerp(1, 0.9, q); }
+    pos.forEach(([x, y], i) => { const a = C.n20 + 0.35 + i * 0.03; const isE = ESS.includes(i);
+      place(greys[i], x, y + 10, t < a ? 0 : spring(prog(t, a, 0.45)));
+      if (isE && t >= C.n9) { greys[i].innerHTML = BEAD('or'); greys[i].style.filter = `drop-shadow(0 0 ${t >= C.ess ? 22 : 0}px rgba(255,122,26,.9))`; }
+      else if (isE) { greys[i].innerHTML = BEAD('wh'); greys[i].style.filter = 'drop-shadow(0 12px 14px rgba(0,0,0,.6))'; } });
+    slam(n9, t, C.n9); slam(lab, t, C.ess, 0.25);
+    showSticker(body, t, C.noMake - 0.3); showSticker(no, t, C.noMake);
+    showSticker(plate, t, C.food);
+  };
+});
+
+// ================= 3. ANIMAL PROTEIN =================
+scene(C.s3, C.s4, (r) => {
+  const ar = kword(r, 'البروتين الحيواني', 540, 470, 96);
+  const w1 = kword(r, '<span class="lat">ANIMAL</span>', 540, 660, 190);
+  const w2 = kword(r, '<span class="m lat">PROTEIN</span>', 540, 880, 170, 1080, 'dark');
+  return (t) => { slam(w1, t, C.s3, 0.28); slam(ar, t, C.s3 + 0.25, 0.3); slam(w2, t, C.hEn); };
+});
+
+// ================= 4. animal sources (collage) =================
+scene(C.s4, C.s5, (r) => {
+  const S = [['chicken', 760, 330, 300, 8], ['meat', 300, 360, 300, -9], ['sardines', 560, 640, 300, 6], ['egg', 820, 900, 260, -7], ['milk', 290, 920, 270, 9]];
+  const st = S.map(([ic, x, y, s, rot]) => sticker(r, ic, x, y, s, rot));
+  const from = [[600, -200], [-500, -100], [0, 600], [500, 400], [-500, 400]];
+  return (t) => st.forEach((d, i) => { const a = C.foods[i]; const q = easeOut(prog(t, a, 0.32));
+    showSticker(d, t, a, `translate(${((1 - q) * from[i][0]).toFixed(1)}px, ${((1 - q) * from[i][1]).toFixed(1)}px)`); });
+});
+
+// ================= 5. 9/9 essential + quality + easy =================
+scene(C.s5, C.s6, (r) => {
+  const ring = Array.from({ length: 9 }, () => bead(r, 50, 'or'));
+  const nn = kword(r, '<span class="lat">9<span style="color:rgba(255,255,255,.4)">/</span>9</span>', 540, 560, 200);
+  const chk = sticker(r, 'check', 760, 380, 150, 10);
+  const q = kword(r, '<span class="m">جودة عالية</span>', 540, 930, 84, 1080, 'dark');
+  const e = kword(r, 'سهلة فالهضم', 540, 1070, 84);
+  return (t) => {
+    ring.forEach((d, i) => { const a = C.all9 + i * 0.07, ang = -Math.PI / 2 + (i / 9) * Math.PI * 2 + t * 0.3;
+      place(d, 540 + Math.cos(ang) * 290, 560 + Math.sin(ang) * 250, t < a ? 0 : spring(prog(t, a, 0.4)));
+      d.style.filter = t >= C.full ? 'drop-shadow(0 0 20px rgba(255,122,26,.9))' : 'drop-shadow(0 12px 14px rgba(0,0,0,.6))'; });
+    slam(nn, t, C.full); showSticker(chk, t, C.full + 0.12);
+    slam(q, t, C.quality); slam(e, t, C.easy, 0.25);
+  };
+});
+
+// ================= 6. LEUCINE =================
+scene(C.s6, C.s7, (r) => {
+  const small = Array.from({ length: 8 }, (_, i) => bead(r, 34, ['wh', 'rd'][i % 2]));
+  const rays = box(r, '', `<svg viewBox="-400 -400 800 800" width="800" height="800">${Array.from({ length: 24 }, (_, i) => `<path d="M-14 -390 L14 -390 L4 -170 L-4 -170 Z" fill="rgba(255,122,26,${i % 2 ? .25 : .55})" transform="rotate(${i * 15})"/>`).join('')}</svg>`, 540, 600, 800, 800);
+  const big = bead(r, 150, 'or');
+  const word = kword(r, '<span class="m lat">LEUCINE</span>', 540, 1040, 150, 1080, 'dark');
+  return (t) => {
+    small.forEach((d, i) => { const ang = (i / 8) * Math.PI * 2 + t * 0.6; const k = 1 - easeIn(prog(t, C.leu, 0.35));
+      place(d, 540 + Math.cos(ang) * 340 * k, 600 + Math.sin(ang) * 300 * k, t < C.rich + i * 0.04 ? 0 : spring(prog(t, C.rich + i * 0.04, 0.4)) * Math.max(0.01, k)); });
+    const p = spring(prog(t, C.leu, 0.6));
+    place(big, 540, 600, t < C.leu ? 0 : p * (1 + 0.04 * Math.sin(t * 5)));
+    big.style.filter = `drop-shadow(0 0 ${(40 + 20 * Math.sin(t * 5)).toFixed(1)}px rgba(255,122,26,.85))`;
+    rays.style.opacity = t >= C.leu ? 1 : 0; rays.style.transform = `rotate(${(t * 25).toFixed(1)}deg) scale(${easeOut(prog(t, C.leu, 0.5)).toFixed(3)})`;
+    slam(word, t, C.leu + 0.12);
+  };
+});
+
+// ================= 7. muscle protein synthesis =================
+scene(C.s7, C.s8, (r) => {
+  const leu = bead(r, 70, 'or');
+  const trail = box(r, '', `<svg viewBox="0 0 1080 700" width="1080" height="700"><path class="pp" d="M200 420 C 360 200, 560 560, 700 360" fill="none" stroke="#ff7a1a" stroke-width="12" stroke-linecap="round" stroke-dasharray="6 26"/></svg>`, 540, 350, 1080, 700);
+  const pp = trail.querySelector('.pp');
+  const arm = sticker(r, 'biceps', 760, 540, 320, -8);
+  const bricks = [[665, 330], [855, 330], [760, 250]].map(([x, y], i) => sticker(r, 'brick', x, y, 130, [-8, 8, 0][i]));
+  const W = ['MUSCLE', 'PROTEIN', 'SYNTHESIS'].map((w, i) => kword(r, i === 2 ? `<span class="m lat">${w}</span>` : `<span class="lat">${w}</span>`, 540, 760 + i * 150, 120, 1080, i === 2 ? 'dark' : ''));
+  return (t) => {
+    place(leu, 200, 420 + 0, t < C.leuRole ? 0 : spring(prog(t, C.leuRole, 0.4)));
+    leu.style.filter = 'drop-shadow(0 0 26px rgba(255,122,26,.85))';
+    trail.style.opacity = easeOut(prog(t, C.spark, 0.4)); pp.style.strokeDashoffset = (-t * 160).toFixed(1);
+    const pump = t >= C.muscle ? 1 + 0.12 * Math.abs(Math.sin((t - C.muscle) * 6)) * Math.exp(-(t - C.muscle) * 1.2) + 0.1 : 1;
+    showSticker(arm, t, C.spark + 0.2, `scale(${pump.toFixed(3)})`);
+    bricks.forEach((b, i) => { const a = C.muscle + i * 0.15, q = easeOut(prog(t, a, 0.3)); showSticker(b, t, a, `translateY(${((1 - q) * -400).toFixed(1)}px)`); });
+    W.forEach((w, i) => slam(w, t, C.mps + i * 0.12, 0.26));
+  };
+});
+
+// ================= 8. whey =================
+scene(C.s8, C.s9, (r) => {
+  const TUB = `<svg viewBox="0 0 300 380"><defs><linearGradient id="tb" x1="0" x2="1"><stop offset="0" stop-color="#121214"/><stop offset=".45" stop-color="#34343c"/><stop offset="1" stop-color="#0d0d0f"/></linearGradient></defs>
+    <rect x="40" y="20" width="220" height="56" rx="14" fill="#ff7a1a"/><rect x="28" y="70" width="244" height="290" rx="36" fill="url(#tb)"/>
+    <rect x="28" y="160" width="244" height="110" fill="#ff7a1a"/><text x="150" y="236" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="70" fill="#0a0a0a">WHEY</text></svg>`;
+  const tub = sticker(r, TUB, 300, 470, 420, -6);
+  const milk = sticker(r, 'milk', 820, 300, 210, 8);
+  const rows = [['من مصل الحليب', C.milk, 'milk'], ['غنية بالليوسين', C.leu2, null], ['سريعة فالهضم', C.fast, 'rocket']].map(([tx, a, ic], i) => {
+    const d = el(r, '', `<div style="display:flex;align-items:center;gap:22px;justify-content:flex-start">
+      <div style="width:110px;height:110px;flex:none" class="stk">${ic ? ICON(ic + '.png') : BEAD('or')}</div>
+      <div class="kw" style="font-size:70px;text-align:right"><span class="m" style="color:#0a0a0a">${tx}</span></div></div>`, { right: '60px', top: 760 + i * 170 + 'px', width: '720px' });
+    return { d, a };
+  });
+  return (t) => {
+    showSticker(tub, t, C.whey);
+    tub.style.filter = t >= C.demand ? `drop-shadow(0 0 ${(30 + 10 * Math.sin(t * 4)).toFixed(1)}px rgba(255,122,26,.5))` : '';
+    showSticker(milk, t, C.first);
+    rows.forEach(({ d, a }) => { const q = easeOut(prog(t, a, 0.3)); d.style.opacity = t >= a ? 1 : 0; d.style.transform = `translateX(${((1 - q) * -500).toFixed(1)}px)`; d.style.filter = q < 1 ? `blur(${((1 - q) * 16).toFixed(1)}px)` : '';
+      d.querySelectorAll('.m').forEach((m) => m.style.setProperty('--mk', easeOut(prog(t, a + 0.12, 0.3)).toFixed(3))); });
+  };
+});
+
+// ================= 9. plant protein =================
+scene(C.s9, DURATION + 5, (r) => {
+  const ttl = kword(r, '<span class="m">البروتين النباتي</span>', 540, 230, 96, 1080, 'dark');
+  const P = [['beans', 800, 440, 8, C.lentil], ['beans', 540, 470, -6, C.chick], ['oats', 280, 440, 6, C.oat]].map(([ic, x, y, rot, a]) => ({ d: sticker(r, ic, x, y, 210, rot), a }));
+  const lab1 = kword(r, 'حيواني', 920, 660, 52, 200), lab2 = kword(r, 'نباتي', 920, 760, 52, 200);
+  const b1 = el(r, 'bar', '<i style="background:linear-gradient(90deg,#ff4d00,#ff7a1a);width:0"></i>', { left: '80px', top: '625px', width: '720px' });
+  const b2 = el(r, 'bar', '<i style="background:#8b8e96;width:0"></i>', { left: '80px', top: '725px', width: '720px' });
+  const turtle = sticker(r, 'turtle', 330, 960, 240, -4), fib = sticker(r, 'fiber', 790, 960, 220, 6);
+  const heavy = kword(r, 'هضم تقيل', 330, 1120, 64, 500), fl = kword(r, '<span class="m">الألياف</span>', 790, 1120, 64, 500, 'dark');
+  return (t) => {
+    slam(ttl, t, C.plantT);
+    P.forEach(({ d, a }) => showSticker(d, t, a));
+    [lab1, lab2].forEach((l, i) => { l.style.opacity = t >= C.less - 0.2 ? 1 : 0; });
+    b1.style.opacity = b2.style.opacity = t >= C.less - 0.2 ? 1 : 0;
+    b1.firstChild.style.width = (easeOut(prog(t, C.less, 0.6)) * 100) + '%';
+    b2.firstChild.style.width = (easeOut(prog(t, C.compare, 0.9)) * 62) + '%';
+    showSticker(turtle, t, C.heavy, `translateX(${(Math.sin(t * 1.5) * 16).toFixed(1)}px)`); slam(heavy, t, C.heavy + 0.15, 0.25);
+    showSticker(fib, t, C.fiber); slam(fl, t, C.fiber + 0.12, 0.25);
+  };
+});
+
+// ---------- captions ----------
+const capEls = words.map((w) => { const s = document.createElement('span'); s.textContent = w.text;
+  if (/[A-Za-z]/.test(w.text) || /\d/.test(w.text)) { s.style.direction = 'ltr'; s.style.unicodeBidi = 'isolate'; }
+  if (/[A-Za-z]/.test(w.text) && w.text.length > 16) s.style.fontSize = '58px';
+  return s; });
+let shown = -1;
+function captions(t) {
+  let gi = groups.findIndex((g) => t >= g.start && t < g.end); if (gi < 0) gi = 0;
+  if (gi !== shown) { $('cap').replaceChildren(...groups[gi].words.map((i) => capEls[i])); shown = gi; }
+  const last = words[groups[gi].words[groups[gi].words.length - 1]];
+  $('cap').style.opacity = gi < groups.length - 1 && t >= last.end + 0.25 ? 0 : 1;
+  groups[gi].words.forEach((i) => { const w = words[i], s = capEls[i];
+    if (t < w.start) { s.style.opacity = 0; return; }
+    const p = prog(t, w.start, 0.14); s.style.opacity = 1;
+    s.classList.toggle('on', t < w.end + 0.02);
+    s.style.transform = `translateY(${((1 - easeOut(p)) * 24).toFixed(1)}px) scale(${lerp(0.75, 1, back(p)).toFixed(3)}) rotate(${s.classList.contains('on') ? -2 : 0}deg)`; });
+}
+
+function bg(t) {
+  $('b1').style.transform = `translate(${(-200 + Math.sin(t * 0.21) * 260).toFixed(1)}px, ${(-200 + Math.cos(t * 0.17) * 240).toFixed(1)}px)`;
+  $('b2').style.transform = `translate(${(500 + Math.cos(t * 0.19) * 240).toFixed(1)}px, ${(900 + Math.sin(t * 0.23) * 260).toFixed(1)}px)`;
+  $('grain').style.transform = `translate(${Math.floor(rnd(Math.floor(t * 30)) * 100)}px, ${Math.floor(rnd(Math.floor(t * 30) + 7) * 100)}px)`;
+}
+function setTime(t) { bg(t); shake(t); drawScenes(t); captions(t); }
+window.setTime = setTime;
+window.ready = Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]).then(() => { setTime(0); return true; });
+</script>
+</body>
+</html>

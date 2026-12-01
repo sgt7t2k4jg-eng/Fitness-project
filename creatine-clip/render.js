@@ -24,7 +24,7 @@ const OUT = TL.partsOnly ? path.join(BUILD, TL.OUT) : path.join(ROOT, 'Exports',
   const tlJson = path.join(BUILD, 'timeline.json');
   const wav = path.join(BUILD, 'sfx.wav');
   fs.writeFileSync(tlJson, JSON.stringify(TL, null, 1));
-  execFileSync('python3', [path.join(__dirname, 'sfx.py'), tlJson, wav], { stdio: 'inherit' });
+  execFileSync('python3', [path.join(__dirname, TL.sfxEngine || 'sfx.py'), tlJson, wav], { stdio: 'inherit' });
 
   const frames = Math.round(TL.DURATION * TL.FPS);
   const browser = await chromium.launch();
