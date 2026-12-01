@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Reels cover — شكون حسن؟ (your photo)</title>
+<style>
+  @font-face { font-family: Cairo; font-weight: 900; src: url(../fonts/cairo-arabic-900-normal.woff2) format('woff2'); }
+  @font-face { font-family: Cairo; font-weight: 900; src: url(../fonts/cairo-latin-900-normal.woff2) format('woff2'); unicode-range: U+0000-00FF; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: Cairo; font-weight: 900; color: #fff; }
+  .abs { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  /* 1290x2213 photo scaled to 1920 high (1119 wide), centred */
+  #photo { background: url(photos/protein-vs.jpg) no-repeat; background-size: auto 1920px; background-position: -20px 190px;
+           filter: contrast(1.1) saturate(1.06) brightness(1.04); }
+  /* relight: darker room around the subject, soft key light on the face */
+  #room { background: radial-gradient(560px 760px at 640px 1090px, transparent 40%, rgba(0,0,0,.6) 100%); }
+  #key { mix-blend-mode: soft-light; background: radial-gradient(300px 360px at 650px 1020px, rgba(255,238,215,.9), rgba(255,238,215,0) 70%); }
+  #fill { mix-blend-mode: screen; background: radial-gradient(260px 300px at 640px 1050px, rgba(255,225,190,.14), transparent 70%); }
+  /* coloured rim lights: animal (meat, top-right) and plant (chickpeas, left) */
+  #rimA { mix-blend-mode: screen; background: radial-gradient(380px 520px at 1000px 400px, rgba(255,90,30,.40), transparent 70%); }
+  #rimP { mix-blend-mode: screen; background: radial-gradient(380px 520px at 60px 1000px, rgba(90,220,110,.32), transparent 70%); }
+  /* dark band at the bottom for the title (also hides the small blue text) */
+  #bottom { background: linear-gradient(180deg, #030304 0%, #030304 9%, rgba(3,3,4,.6) 11%, rgba(3,3,4,0) 16%, rgba(3,3,4,0) 62%, rgba(3,3,4,.78) 70%, rgba(3,3,4,.95) 78%, rgba(3,3,4,.98) 100%); }
+
+  .t1 { position: absolute; left: 0; width: 1080px; top: 1360px; text-align: center; font-size: 160px; line-height: 1.1; white-space: nowrap;
+        background: linear-gradient(180deg, #fff 35%, #d7d7d7 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+        filter: drop-shadow(0 10px 0 rgba(0,0,0,.8)) drop-shadow(0 0 40px rgba(0,0,0,.7)); }
+  .vs { position: absolute; left: 0; width: 1080px; top: 1560px; display: flex; justify-content: center; align-items: center; gap: 22px; }
+  .tag { height: 104px; padding: 0 34px 10px; border-radius: 26px; font-size: 62px; line-height: 96px; white-space: nowrap; box-shadow: 0 12px 30px rgba(0,0,0,.6); }
+  .tag.a { background: linear-gradient(180deg, #ff9a4d, #ff5a14); color: #140700; transform: rotate(-3deg); }
+  .tag.p { background: linear-gradient(180deg, #7fe58e, #2fb84a); color: #031208; transform: rotate(3deg); }
+  .badge { width: 116px; height: 116px; border-radius: 50%; background: #fff; color: #0a0a0a; font-size: 54px; line-height: 104px; text-align: center; direction: ltr;
+           box-shadow: 0 0 0 8px rgba(255,255,255,.18), 0 12px 30px rgba(0,0,0,.6); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="photo" class="abs"></div>
+  <div id="room" class="abs"></div>
+  <div id="key" class="abs"></div>
+  <div id="fill" class="abs"></div>
+  <div id="rimA" class="abs"></div>
+  <div id="rimP" class="abs"></div>
+  <div id="bottom" class="abs"></div>
+  <div class="t1">شكون حسن؟</div>
+  <div class="vs"><span class="tag a">حيواني</span><span class="badge">VS</span><span class="tag p">نباتي</span></div>
+</div>
+<script>window.ready = document.fonts.ready;</script>
+</body>
+</html>
