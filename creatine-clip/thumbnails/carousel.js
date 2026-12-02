@@ -6,7 +6,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const SET = process.argv[2] || 'bro';
-const PROGRAM = { bro: 'bro-split-carousel', ul: 'upper-lower-carousel' };
+const PROGRAM = { bro: 'bro-split-carousel', ul: 'upper-lower-carousel', ppl: 'ppl-ul-carousel' };
 const OUT = path.resolve(__dirname, '..', '..', 'Exports', PROGRAM[SET] || `${SET}-carousel`);
 
 (async () => {

@@ -53,6 +53,13 @@
   .ocard.wrap p { white-space: normal; font-size: 42px; line-height: 1.5; }
   .cta.low { top: 1050px; height: 230px; }
   .ocard.wrap p + p { margin-top: 18px; padding-top: 18px; border-top: 2px solid rgba(255,255,255,.08); }
+  .tips { left: 70px; width: 940px; top: 300px; display: flex; flex-direction: column; gap: 22px; }
+  .tip { height: 160px; border-radius: 34px; background: #141416; border: 3px solid rgba(255,255,255,.08); display: flex; align-items: center; gap: 30px; padding: 0 30px; position: relative; }
+  .tip::before { content: ''; position: absolute; right: 0; top: 34px; bottom: 34px; width: 8px; border-radius: 4px; background: var(--gold); }
+  .tip .ti { width: 110px; height: 110px; border-radius: 28px; background: #fff; display: flex; align-items: center; justify-content: center; flex: none; }
+  .tip .ti img { width: 72%; height: 72%; object-fit: contain; }
+  .tip .tt { font-size: 54px; line-height: 1.25; }
+  .tip .tn { margin-right: auto; font-size: 60px; color: rgba(243,193,75,.35); }
   /* session slides (same look as the video day pages) */
   .dchip { left: 0; width: 1080px; top: 116px; display: flex; justify-content: center; }
   .dchip span { height: 66px; padding: 0 34px 6px; border-radius: 33px; border: 4px solid var(--gold); color: var(--gold); font-size: 40px; line-height: 56px; }
@@ -103,7 +110,8 @@
 <script>
   // ?set=bro (BRO SPLIT, default) or ?set=ul (UPPER / LOWER): loads that video's program data
   const SET = new URLSearchParams(location.search).get('set') || 'bro';
-  document.write(`<script src="../clips/${SET === 'ul' ? '07-upper-lower' : '06-bro-split'}/timeline.js"><\/script>`);
+  document.write(SET === 'ppl' ? `<script src="posts/ppl-ul-program.js"><\/script>`
+    : `<script src="../clips/${SET === 'ul' ? '07-upper-lower' : '06-bro-split'}/timeline.js"><\/script>`);
 </script>
 <script>
 const root = document.getElementById('content');
@@ -151,6 +159,21 @@ const CFG = {
       document.querySelector('.cta').classList.add('low');
     },
   },
+  ppl: {
+    hook: () => {
+      el('hook1 small', 'أحسن بروغرام 5 أيام<br>كتخدم بيه كل عضلة<br>جوج مرات فالسيمانة');
+      el('hook2 low', '<span class="b goldtxt" style="font-size:84px">PPL + UPPER / LOWER</span>');
+      return TL.pages.map((p) => [p.chip, p.rest ? 'راحة' : p.en, p.rest ? '' : 'lat']);
+    },
+    day: (p) => [p.chip, p.en, p.ar],
+    last: () => {
+      el('otitle goldtxt high', 'نصائح');
+      const T = [['plate', 'الماكلة هي أهم حاجة'], ['calendar', 'ما تبدلش البرنامج<br>على الأقل شهرين'], ['drop', 'شرب الما مزيان'], ['bed', 'نعس مزيان']];
+      el('tips', T.map(([ic, tx], i) => `<div class="tip"><div class="ti"><img src="../${ic === 'bed' || ic === 'calendar' ? 'icons/' + ic + '.svg' : ic === 'plate' ? 'food3d/plate.png' : 'food3d/drop.png'}"></div><div class="tt">${tx}</div><div class="tn lat">0${i + 1}</div></div>`).join(''));
+      cta([['like', 'لايك'], ['follow', 'فلو'], ['comment', 'كومنت'], ['save', 'سيف']]);
+      document.querySelector('.cta').classList.add('low');
+    },
+  },
 }[SET];
 const N = 2 + TRAIN.length;
 const slide = +(new URLSearchParams(location.search).get('slide') || 1);
@@ -178,6 +201,8 @@ if (slide === 1) {
       y += pitch;
     });
   });
+} else if (CFG.last) {
+  CFG.last();
 } else {
   el('otitle goldtxt' + (SET === 'ul' ? ' high' : ''), 'رأيي فهاد البرنامج');
   CFG.opinion();
